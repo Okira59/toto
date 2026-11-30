@@ -520,22 +520,25 @@ def team_matches(m, ts):
 
 
 def lineup(eid):
-    """Maçta oynayan oyuncular: {"1": [[id, ilk11 mi, puan]], "2": [...]}."""
-    r = F.get(F.FEED + f"df_li_1_{eid}", F.FEED_HDR)
-    if not r or "LP÷" not in r.text:
-        return None
+    """Maçta oynayan oyuncular: {"1": [[id, ilk11 mi, puan]], "2": [...]} (Flashscore dlie2)."""
+    js = jget(LS, {"_hash": "dlie2", "eventId": eid, "projectId": 2})
     out = {"1": [], "2": []}
-    grp = side = None
-    for f in recs(r.text):
-        if "LB" in f:
-            grp = f["LB"]
-        if "LC" in f:
-            side = f["LC"]
-        if "LP" in f and side in out and grp in ("Starting Lineups", "Substitutes"):
-            st = grp == "Starting Lineups"
-            rt = F.fnum(f.get("LPR"))
-            if st or rt:
-                out[side].append([f["LP"], 1 if st else 0, rt])
+    try:
+        for p in js["data"]["findEventById"]["eventParticipants"]:
+            side = "1" if p["type"]["side"] == "HOME" else "2"
+            lu = p.get("lineup") or {}
+            grp = {g.get("groupType"): set(g.get("playerIds") or []) for g in lu.get("groups") or []}
+            starters, subs = grp.get("STARTERS", set()), grp.get("SUBSTITUTES", set())
+            for x in lu.get("players") or []:
+                pid = x.get("participantId") or x.get("id")
+                rt = F.fnum((x.get("rating") or {}).get("value"))
+                came_in = any(i.get("__typename") == "EventIncidentSubstitutionIn" for i in x.get("incidents") or [])
+                if pid in starters:
+                    out[side].append([pid, 1, rt])
+                elif pid in subs and (came_in or rt):
+                    out[side].append([pid, 0, rt])
+    except (KeyError, TypeError):
+        return None
     return out if out["1"] or out["2"] else None
 
 
@@ -546,7 +549,7 @@ def squad_stats(ev):
     with ThreadPoolExecutor(6) as ex:
         for e, t in zip(ev, ex.map(lambda e: team_matches(e["fs"], e["ts"]), ev)):
             tm[e["eventNo"]] = t
-    need = {eid for t in tm.values() for lst in t.values() for eid, _ in lst if eid not in cache}
+    need = {eid for t in tm.values() for lst in t.values() for eid, _ in lst if not cache.get(eid)}
     with ThreadPoolExecutor(8) as ex:
         for eid, lu in zip(need, ex.map(lineup, need)):
             cache[eid] = lu
