@@ -418,7 +418,7 @@ def notes(e):
         if (w.get("ruzgar") or 0) >= 30:
             out.append(f"Kuvvetli rüzgar ({w['ruzgar']:.0f} km/s)")
         if w.get("t") is not None and (w["t"] <= 2 or w["t"] >= 30):
-            out.append(f"Aşırı sıcaklık ({w['t']:.0f}°C)")
+            out.append(f"{'Aşırı soğuk' if w['t'] <= 2 else 'Aşırı sıcak'} ({w['t']:.0f}°C)")
     b = (e.get("oran") or {}).get("bet365")
     if b and all(b.get("open") or [None]):
         p0, p1 = fair3(b["open"]), fair3(b["o"])
