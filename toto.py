@@ -4,12 +4,11 @@ Veri:
 - Program, halkın tercih yüzdeleri ve sonuçlar: iddaa Spor Toto servisi (sportotov2.iddaa.com)
 - Oranlar: Bet365 + William Hill (Flashscore üzerinden) + iddaa (maça ~36 saat kala bültene girer)
 - Sakat / cezalı / şüpheli oyuncular: Flashscore "Missing players"
-- Stadyum şehri: Flashscore maç bilgisi -> hava tahmini: Open-Meteo
 - Form: son 5 maç ve aralarındaki son maçlar (Flashscore H2H)
 Model: üç sitenin marjı arındırılmış 1/X/2 olasılıklarının ortalaması, geçmiş Spor Toto haftalarında
 (51 hafta, 734 maç) bulunan kalibrasyonla düzeltilir (favori biraz güçlendirilir, beraberlik biraz artırılır).
 Sakatlık ve hava etkisi aynı testte tahmini iyileştirmedi (oranlar bunları zaten içeriyor), bu yüzden
-modele eklenmez; her maçta uyarı olarak gösterilir.
+modele eklenmez ve uyarı olarak da gösterilmez.
 Kuponlar: her kolon bütçesi için 15/15 tutma olasılığını en yükselten tek/çift/üçlü dağılımı (tam DP).
 Çıktı: docs/data/toto.json, docs/data/gecmis.json
 """
@@ -34,7 +33,6 @@ DOCS = os.path.join(BASE, "docs", "data")
 OUT = os.path.join(DOCS, "toto.json")
 HIST = os.path.join(DOCS, "gecmis.json")
 STATE = os.path.join(BASE, "data", "state.json")
-GEO = os.path.join(BASE, "data", "geo.json")
 TOTO = "https://sportotov2.iddaa.com"
 SB = "https://sportsbookv2.iddaa.com/sportsbook"
 LS = "https://2.ds.lsapp.eu/pq_graphql"
@@ -62,10 +60,6 @@ TRN = {"Münih": "Munich", "Türkiye": "Turkey", "Fransa": "France", "İtalya": 
        "Finlandiya": "Finland", "Kıbrıs": "Cyprus", "Litvanya": "Lithuania", "Letonya": "Latvia", "Estonya": "Estonia",
        "Rusya": "Russia", "Ermenistan": "Armenia", "Azerbaycan": "Azerbaijan", "Kazakistan": "Kazakhstan", "Cebelitarık": "Gibraltar",
        "ABD": "USA", "Kuzey Makedonya": "North Macedonia", "Yeşil Burun": "Cape Verde", "Kongo": "Congo"}
-WMO = {0: "Açık", 1: "Az bulutlu", 2: "Parçalı bulutlu", 3: "Kapalı", 45: "Sis", 48: "Sis", 51: "Çisenti", 53: "Çisenti", 55: "Çisenti",
-       61: "Hafif yağmur", 63: "Yağmur", 65: "Şiddetli yağmur", 66: "Dondurucu yağmur", 67: "Dondurucu yağmur", 71: "Hafif kar",
-       73: "Kar", 75: "Yoğun kar", 77: "Kar", 80: "Sağanak", 81: "Sağanak", 82: "Şiddetli sağanak", 85: "Kar sağanağı",
-       86: "Kar sağanağı", 95: "Gök gürültülü fırtına", 96: "Dolu", 99: "Dolu"}
 
 S = requests.Session()
 
@@ -364,30 +358,6 @@ def form(m):
     return out
 
 
-def geocode(city, cache):
-    if city in cache:
-        return cache[city]
-    j = jget("https://geocoding-api.open-meteo.com/v1/search", {"name": re.split(r"[,(]", city)[0].strip(), "count": 1})
-    x = ((j or {}).get("results") or [None])[0]
-    cache[city] = [x["latitude"], x["longitude"]] if x else None
-    return cache[city]
-
-
-def weather(ll, ts):
-    if not ll or ts - time.time() > 15 * 86400:
-        return None
-    j = jget("https://api.open-meteo.com/v1/forecast", {"latitude": ll[0], "longitude": ll[1], "timezone": "UTC", "forecast_days": 16,
-                                                        "hourly": "temperature_2m,precipitation,precipitation_probability,wind_speed_10m,weather_code"})
-    try:
-        h = j["hourly"]
-        key = time.strftime("%Y-%m-%dT%H:00", time.gmtime(ts + 1800))
-        i = h["time"].index(key)
-        return {"t": h["temperature_2m"][i], "yagis": h["precipitation"][i], "yagis_ol": h["precipitation_probability"][i],
-                "ruzgar": h["wind_speed_10m"][i], "durum": WMO.get(h["weather_code"][i], "")}
-    except (KeyError, TypeError, ValueError):
-        return None
-
-
 def score_top(odds):
     try:
         import skor
@@ -399,26 +369,6 @@ def score_top(odds):
 
 def notes(e):
     out = []
-    mp = e.get("eksik") or {}
-    for side, nm in (("h", "Ev sahibi"), ("a", "Deplasman")):
-        lst = mp.get(side) or []
-        kesin = [x for x in lst if not x.get("s")]
-        ceza = [x for x in kesin if re.search(r"card|suspen|red", x["r"], re.I)]
-        kilit = [x["n"] for x in kesin if x.get("seviye") == "Kilit oyuncu"]
-        if kilit:
-            out.append(f"{nm}: {len(kilit)} kilit oyuncu yok ({', '.join(kilit[:4])})")
-        elif len(kesin) >= 4:
-            out.append(f"{nm}: {len(kesin)} eksik oyuncu")
-        if ceza:
-            out.append(f"{nm}: {len(ceza)} cezalı")
-    w = e.get("hava")
-    if w:
-        if (w.get("yagis") or 0) >= 1 or (w.get("yagis_ol") or 0) >= 70:
-            out.append(f"Yağış bekleniyor ({w['durum']})")
-        if (w.get("ruzgar") or 0) >= 30:
-            out.append(f"Kuvvetli rüzgar ({w['ruzgar']:.0f} km/s)")
-        if w.get("t") is not None and (w["t"] <= 2 or w["t"] >= 30):
-            out.append(f"{'Aşırı soğuk' if w['t'] <= 2 else 'Aşırı sıcak'} ({w['t']:.0f}°C)")
     b = (e.get("oran") or {}).get("bet365")
     if b and all(b.get("open") or [None]):
         p0, p1 = fair3(b["open"]), fair3(b["o"])
@@ -442,7 +392,6 @@ def analyse(prog):
         fs += fs_day(d)
     match_fs(ev, fs)
     iddaa_odds(ev)
-    geo = load(GEO, {})
     hasfs = [e for e in ev if "fs" in e]
     with ThreadPoolExecutor(6) as ex:
         res = list(ex.map(lambda e: (fs_odds(e["fs"]), missing(e["fs"]), info(e["fs"]), form(e["fs"])), hasfs))
@@ -450,9 +399,6 @@ def analyse(prog):
         e["oran"] = books
         e["eksik"], e["bilgi"], e["form"] = mp, inf, fm
         e["skor"] = score_top(allodds) if allodds else None
-        if inf.get("sehir"):
-            e["hava"] = weather(geocode(inf["sehir"], geo), e["ts"])
-    save(GEO, geo)
     squad_stats(hasfs)
     previews(ev)
     rows = []
@@ -472,7 +418,7 @@ def analyse(prog):
         h, a = split_name(e["eventName"])
         r = {"no": e["eventNo"], "ev": h, "dep": a, "lig": e["competitionName"], "ts": e["ts"], "p": [round(x, 4) for x in p],
              "piyasa": [round(x, 4) for x in base] if base else None, "halk": halk, "oran": e.get("oran") or {},
-             "eksik": e.get("eksik"), "bilgi": e.get("bilgi"), "hava": e.get("hava"), "form": e.get("form"), "skor": e.get("skor"),
+             "eksik": e.get("eksik"), "bilgi": e.get("bilgi"), "form": e.get("form"), "skor": e.get("skor"),
              "fs": (e.get("fs") or {}).get("id"), "yorum": e.get("yorum"), "sonuc": e.get("result"), "kazanan": e.get("winner")}
         r["notlar"] = notes(r)
         rows.append(r)

@@ -13,6 +13,7 @@ nav button.on{background:var(--g);color:#052e16}main{padding:6px 14px 40px;max-w
 .bar{display:flex;height:24px;border-radius:7px;overflow:hidden;margin-top:8px;font-size:12px;font-weight:700}
 .bar div{display:flex;align-items:center;justify-content:center;color:#0b1220;min-width:24px}
 .b1{background:#60a5fa}.b0{background:#cbd5e1}.b2{background:#f472b6}.pick{outline:3px solid var(--g);outline-offset:-3px}
+.net{margin-top:8px;font-size:14px}.gv{padding:1px 6px;border-radius:6px;font-weight:600}.gv.g{background:#14532d;color:#bbf7d0}.gv.o{background:#713f12;color:#fde68a}.gv.r{background:#7f1d1d;color:#fecaca}
 .tag{display:inline-block;background:#422006;color:#fde68a;border-radius:6px;padding:2px 6px;margin:6px 4px 0 0;font-size:12px}
 details{margin-top:8px}summary{cursor:pointer;color:var(--b);font-size:13px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 td,th{padding:4px;border-bottom:1px solid #334155;text-align:center}th{color:var(--mut);font-weight:500}td:first-child,th:first-child{text-align:left}
@@ -24,7 +25,7 @@ td,th{padding:4px;border-bottom:1px solid #334155;text-align:center}th{color:var
 .kt td{padding:5px 3px}.kx{display:inline-block;width:22px;height:22px;line-height:22px;border:1px solid #475569;border-radius:5px;font-weight:800}.kon{background:#334155}.kok{background:var(--g);color:#052e16}.kno{background:var(--r)}.kw{border:2px solid var(--g)}
 .fw{background:#22c55e}.fd{background:#cbd5e1}.fl{background:#ef4444}ul{margin:4px 0;padding-left:18px}
 </style></head><body>
-<header><h1>⚽ Spor Toto Analiz <a href="https://okira59.github.io/Pyhton/" style="font-size:12px;font-weight:400;color:#94a3b8;margin-left:8px">← Diğer paneller</a></h1><div class="mut" id="meta">Yükleniyor…</div></header>
+<header><h1>⚽ Spor Toto Analiz</h1><div class="mut" id="meta">Yükleniyor…</div></header>
 <nav><button data-v="mac" class="on">Maçlar</button><button data-v="kupon">Kuponlar</button><button data-v="gecmis">Geçmiş</button><button data-v="bilgi">Nasıl?</button></nav>
 <main id="app"></main>
 <script>
@@ -40,6 +41,9 @@ function neden(r){const m=RS.find(x=>x[0].test(r||""));return m?m[1]:(r||"-")}
 const LV={"Kilit oyuncu":0,"Önemli":1,"Rotasyon":2,"Az oynuyor":3,"Bu sezon oynamadı":3};
 function eksik(l){if(!l||!l.length)return "<div class=mut style='margin:2px 0 6px'>eksik oyuncu yok</div>";
 return `<div style="overflow-x:auto"><table class="et"><tr><th>Oyuncu</th><th>Durum</th><th>Önemi</th><th>Maç</th><th>İlk 11</th><th>Puan</th></tr>${l.map(x=>`<tr><td>${esc(x.n)}</td><td title="${esc(x.r)}">${x.s?"<b>Şüpheli</b> · ":""}${esc(neden(x.r))}</td><td>${x.seviye?`<span class="lv lv${LV[x.seviye]??2}">${x.seviye}</span>`:"-"}</td><td>${x.mac?`${x.oyn}/${x.mac}`:"-"}</td><td>${x.mac?`${x.ilk11}/${x.mac}`:"-"}</td><td>${x.puan??"-"}</td></tr>`).join("")}</table></div>`}
+function tahmin(r){const i=r.p.indexOf(Math.max(...r.p)),q=r.p[i],s=[...r.p.keys()].sort((a,b)=>r.p[b]-r.p[a]),
+L=[esc(r.ev)+" kazanır","Beraberlik",esc(r.dep)+" kazanır"],g=q>=.6?["Yüksek","g","tek"]:q>=.45?["Orta","o","çift: "+[s[0],s[1]].sort().map(k=>O[k]).join("-")]:["Düşük","r","üçlü / çift: "+[s[0],s[1]].sort().map(k=>O[k]).join("-")];
+return `<div class="net"><b>Tahmin: ${O[i]}</b> · ${L[i]} <b>${pc(q)}</b> · Güven: <span class="gv ${g[1]}">${g[0]}</span> <span class=mut>(${g[2]})</span></div>`}
 function yuzde(r){const b=r.kazanan!=null?O.indexOf(r.kazanan):r.p.indexOf(Math.max(...r.p)),L=["1 · "+esc(r.ev)+" kazanır","0 · Beraberlik","2 · "+esc(r.dep)+" kazanır"];
 return `<div class="pct">${r.p.map((x,i)=>`<div class="${i==b?"top":""}"><b>%${Math.round(x*100)}</b><span>${L[i]}</span></div>`).join("")}</div>`}
 function yorum(l){if(!l||!l.length)return `<div style="margin-top:8px"><b>Yorumcular</b>: <span class=mut>Henüz yorum bulunamadı (önizlemeler genelde maça 1-2 gün kala yayınlanır).</span></div>`;
@@ -51,9 +55,9 @@ ${(y.tr.kadro||[]).length?`<p><b>Takım haberleri</b></p>`+y.tr.kadro.map(p=>`<p
 ${(y.tr.tahmin||[]).length?`<p><b>Değerlendirme</b></p>`+y.tr.tahmin.map(p=>`<p>${esc(p)}</p>`).join(""):""}
 <p class=mut>Otomatik çeviri. <a href="${esc(y.url)}" target="_blank" rel="noopener">Orijinal yazı (İngilizce)</a></p></details></div>`).join("")}
 function mac(r){const o=r.oran||{},rows=[["Bet365","bet365"],["William Hill","williamhill"],["iddaa","iddaa"],["Diğer siteler ort.","diger"]].filter(x=>o[x[1]]);
-const w=r.hava,f=r.form,e=r.eksik||{},sk=r.skor;
+const f=r.form,e=r.eksik||{},sk=r.skor;
 return `<div class="card"><div class="row"><span class="no">${r.no}</span><div style="flex:1"><div class="t">${r.ev} – ${r.dep}</div><div class="mut">${r.lig} · ${dt(r.ts)}${r.bilgi&&r.bilgi.stad?" · "+r.bilgi.stad:""}</div></div>${r.kazanan!=null?`<span class="big ${r.kazanan==O[r.p.indexOf(Math.max(...r.p))]?"g":"r"}">${r.sonuc||""} <small>(${r.kazanan})</small></span>`:""}</div>
-${yuzde(r)}${(r.notlar||[]).map(n=>`<span class="tag">⚠️ ${n}</span>`).join("")}
+${yuzde(r)}${tahmin(r)}${(r.notlar||[]).map(n=>`<span class="tag">${n}</span>`).join("")}
 <details><summary>Detaylar</summary>
 <table><tr><th>Kaynak</th><th>1</th><th>0</th><th>2</th></tr>${rows.map(([n,k])=>`<tr><td>${n}</td>${o[k].o.map(x=>`<td>${x.toFixed(2)}</td>`).join("")}</tr>`).join("")}
 ${r.piyasa?`<tr><td>Piyasa olasılığı</td>${r.piyasa.map(x=>`<td>${pc(x)}</td>`).join("")}</tr>`:""}<tr><td><b>Model</b></td>${r.p.map(x=>`<td><b>${pc(x)}</b></td>`).join("")}</tr>
@@ -61,7 +65,6 @@ ${r.halk&&r.halk[0]!=null?`<tr><td>Halkın tercihi</td>${r.halk.map(x=>`<td>%${x
 ${f?`<div style="margin-top:8px"><b>Form (son 5)</b><div>${r.ev}: ${form(f.h)}</div><div>${r.dep}: ${form(f.a)}</div>${f.h2h&&f.h2h.length?`<div class=mut style="margin-top:4px">Aralarındaki son maçlar: ${f.h2h.map(x=>`${x.ev} ${x.s} ${x.dep}`).join(" · ")}</div>`:""}</div>`:""}
 <div style="margin-top:8px"><b>Eksik oyuncular</b> <span class=mut>(Maç / İlk 11: bu sezon takımın resmi maçlarında kaç kez oynadığı / ilk 11 başladığı)</span><div style="margin-top:6px"><b>${r.ev}</b>${eksik(e.h)}</div><div style="margin-top:6px"><b>${r.dep}</b>${eksik(e.a)}</div>${r.eksik?"":"<div class=mut>Liste henüz yayınlanmadı (genelde maça 1-3 gün kala dolar)</div>"}</div>
 ${yorum(r.yorum)}
-<div style="margin-top:8px"><b>Hava</b>: ${w?`${w.durum}, ${Math.round(w.t)}°C, yağış ${w.yagis} mm (olasılık %${w.yagis_ol??"-"}), rüzgar ${Math.round(w.ruzgar)} km/s`+(r.bilgi&&r.bilgi.sehir?` <span class=mut>(${r.bilgi.sehir})</span>`:""):"<span class=mut>tahmin yok (maça 15 günden fazla var ya da şehir bulunamadı)</span>"}</div>
 ${sk&&sk.length?`<div style="margin-top:8px"><b>Olası skorlar</b>: ${sk.map(x=>`${x[0]} <span class=mut>${pc(x[1])}</span>`).join(" · ")}</div>`:""}
 </details></div>`}
 function kupon(k,ms,i){const open=i===0;
@@ -81,7 +84,8 @@ if(V=="bilgi")a.innerHTML=`<div class="card"><b>Nasıl çalışır?</b><ul>
 <li>Eksik oyuncular: her oyuncunun bu sezon takımının resmi maçlarında kaç maç oynadığı, kaçında ilk 11 başladığı ve ortalama puanı Flashscore kadrolarından sayılır. İlk 11 oranı %70+ ise "Kilit oyuncu", %40+ ise "Önemli" yazar.</li>
 <li>Yorumcular: Sports Mole maç önizlemeleri (yazar, tarih, skor tahmini, takım haberleri) otomatik Türkçeye çevrilir. Yorumlar olasılık hesabını değiştirmez, bilgi içindir.</li>
 <li>Geçmiş ${B?B.hafta:51} Spor Toto haftasında (${B?B.mac:734} maç) test edildi: kapanış oranları en iyi tahminci; favoriyi hafif güçlendirip beraberliği hafif artıran bir düzeltme doğruluğu artırdı ve modele eklendi.</li>
-<li>Sakat/cezalı oyuncu ve hava durumunu olasılığa eklemek testte tahmini <b>kötüleştirdi</b> (oranlar bu bilgiyi zaten içeriyor). Bu yüzden bunlar ⚠️ uyarı olarak gösterilir, karar senin.</li>
+<li>Sakat/cezalı oyuncu ve hava durumunu olasılığa eklemek testte tahmini <b>kötüleştirdi</b> (oranlar bu bilgiyi zaten içeriyor), bu yüzden hesaba katılmaz.</li>
+<li>Net tahmin: en yüksek olasılıklı sonuç. Güven: %60+ Yüksek (tek oynanabilir), %45-60 Orta (çift önerilir), %45 altı Düşük (üçlü/çift önerilir).</li>
 <li>Oranı olmayan maçlarda halkın tercih yüzdesi kullanılır (daha az güvenilir).</li>
 <li>Kuponlar: her bütçe için 15/15 olasılığını en yükselten çift/üçlü dağılımı tam hesaplanır.</li>
 <li>Bet365/William Hill/iddaa oranı henüz açılmamış maçlarda (Süper Lig oranları genelde maça 1-2 gün kala açılır) diğer sitelerin ortalaması kullanılır.</li></ul></div>

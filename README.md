@@ -3,7 +3,7 @@
 `Okira59/Pyhton` deposundaki `toto/` klasöründen (commit geçmişiyle birlikte) taşındı.
 
 `toto.py`, haftanın Spor Toto programını (15 maç) iddaa'dan alır; Bet365 / William Hill oranlarından
-marjı temizlenmiş 1-0-2 olasılıklarını hesaplar (`calib.json` kalibrasyonu ile), eksik oyuncu, hava durumu,
+marjı temizlenmiş 1-0-2 olasılıklarını hesaplar (`calib.json` kalibrasyonu ile), eksik oyuncu,
 form/H2H ve uzman yorumlarını bilgi olarak ekler, farklı kolon bütçeleri için 15/15 olasılığını en yükselten
 sistem kuponlarını üretir ve geçmiş haftaları sonuçlandırır.
 
@@ -14,7 +14,6 @@ sistem kuponlarını üretir ve geçmiş haftaları sonuçlandırır.
 | `data/state.json` | Son çalışma durumu |
 | `data/kadro.json` | Oyuncu maç/ilk 11 sayıları önbelleği |
 | `data/yorum.json` | Çevrilmiş maç önizlemeleri önbelleği |
-| `data/geo.json` | Stadyum konumları (hava durumu için) |
 | `gol/` | `Okira59/gol` modüllerinin kopyası |
 | `docs/` | Panel (PWA) ve `docs/data/` çıktıları |
 
