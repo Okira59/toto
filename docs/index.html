@@ -24,14 +24,79 @@ td,th{padding:4px;border-bottom:1px solid #334155;text-align:center}th{color:var
 .et th,.et td{text-align:center}.et td:first-child{text-align:left}.lv{border-radius:5px;padding:1px 5px;font-size:11px;white-space:nowrap}.lv0{background:#7f1d1d}.lv1{background:#854d0e}.lv2{background:#334155}.lv3{background:#1e293b;color:var(--mut)}
 .kt td{padding:5px 3px}.kx{display:inline-block;width:22px;height:22px;line-height:22px;border:1px solid #475569;border-radius:5px;font-weight:800}.kon{background:#334155}.kok{background:var(--g);color:#052e16}.kno{background:var(--r)}.kw{border:2px solid var(--g)}
 .fw{background:#22c55e}.fd{background:#cbd5e1}.fl{background:#ef4444}ul{margin:4px 0;padding-left:18px}
+.flt{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:6px}.flt label{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:3px}
+.flt select,.flt input{background:#0f172a;color:var(--fg);border:1px solid #334155;border-radius:8px;padding:6px 8px;font:13px inherit}
+.flt button{background:var(--g);color:#052e16;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
+.flt button.sec{background:#334155;color:var(--fg)}
+.selr td{background:#0f172a}.sbar{display:inline-block;height:7px;background:var(--b);border-radius:3px;vertical-align:middle;margin-right:5px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}.sb{background:#0f172a;border-radius:10px;padding:10px}
+.k6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.k6 div{background:#0f172a;border-radius:8px;padding:7px 4px;text-align:center}.k6 b{display:block;font-size:17px}.k6 span{font-size:11px;color:var(--mut)}
 </style></head><body>
 <header><h1>⚽ Spor Toto Analiz</h1><div class="mut" id="meta">Yükleniyor…</div></header>
-<nav><button data-v="mac" class="on">Maçlar</button><button data-v="kupon">Kuponlar</button><button data-v="gecmis">Geçmiş</button><button data-v="bilgi">Nasıl?</button></nav>
+<nav><button data-v="mac" class="on">Maçlar</button><button data-v="kupon">Kuponlar</button><button data-v="oran">Oran Analizi</button><button data-v="gecmis">Geçmiş</button><button data-v="bilgi">Nasıl?</button></nav>
 <main id="app"></main>
 <script>
 const O=["1","0","2"],pc=x=>x==null?"-":(x*100).toFixed(x<0.01?2:x<0.1?1:0)+"%",tl=n=>n.toLocaleString("tr-TR")+" TL";
 const dt=t=>new Date(t*1000).toLocaleString("tr-TR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-let D,H,B,V="mac";
+let D,H,B,M=null,MLOAD=false,V="mac";
+const ST={no:null,src:"auto",tol:"0.10",mode:"1x2",man:null};
+const MATCHES_URL="https://okira59.github.io/gol/data/matches.json";
+async function loadMatches(){if(M||MLOAD)return;MLOAD=true;const d=await j(MATCHES_URL);
+M=d&&d.rows?d.rows.map(r=>Object.fromEntries(d.cols.map((c,i)=>[c,r[i]]))):[];MLOAD=false;if(V=="oran")render();}
+const stNum=v=>{const n=parseFloat(String(v||"").replace(",",".").trim());return n>1?n:null};
+const cls=(m,k)=>m.odds&&m.odds[k]?m.odds[k][0]:null;
+function stPick(r,pref){const o=r.oran||{};const g=k=>o[k]&&o[k].o?o[k].o:null;
+if(pref=="iddaa")return g("iddaa")?{o:g("iddaa"),src:"iddaa",bk:"iddaa"}:null;
+if(pref=="fs"){if(g("bet365"))return{o:g("bet365"),src:"fs",bk:"Bet365"};if(g("williamhill"))return{o:g("williamhill"),src:"fs",bk:"William Hill"};if(g("diger"))return{o:g("diger"),src:"fs",bk:"Diğer"};return null}
+if(g("iddaa"))return{o:g("iddaa"),src:"iddaa",bk:"iddaa"};if(g("bet365"))return{o:g("bet365"),src:"fs",bk:"Bet365"};if(g("williamhill"))return{o:g("williamhill"),src:"fs",bk:"William Hill"};if(g("diger"))return{o:g("diger"),src:"fs",bk:"Diğer"};return null}
+function stHits(o,src,pref,tol,mode){if(!o||!M||!M.length)return[];const t=tol+1e-9,ks=["1","X","2"];
+const chk=(mode=="1x2"?[0,1,2]:mode=="12"?[0,2]:mode=="1"?[0]:mode=="X"?[1]:[2]).filter(i=>o[i]!=null);if(!chk.length)return[];
+const out=[];for(const m of M){if(pref!="all"&&m.src!=src)continue;let dist=0,ok=true;
+for(const i of chk){const v=cls(m,ks[i]);if(!v){ok=false;break}const d=Math.abs(v-o[i]);if(d>t){ok=false;break}dist+=d}
+if(ok)out.push({m,dist})}out.sort((a,b)=>a.dist-b.dist||b.m.ts-a.m.ts);return out}
+function stDist(ms,fn,lim){const c={};let t=0;for(const m of ms){const s=fn(m);if(s==null)continue;c[s]=(c[s]||0)+1;t++}
+const rows=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,lim);if(!t)return '<div class=mut>Veri yok</div>';
+return `<table><tr><th>Skor</th><th>Maç</th><th>%</th></tr>${rows.map(([s,k])=>`<tr><td><b>${s}</b></td><td>${k}</td><td style="text-align:left"><span class="sbar" style="width:${Math.round((k/t)*110)}px"></span>%${(100*k/t).toFixed(1)}</td></tr>`).join("")}</table><div class=mut style="margin-top:4px">${t} maç</div>`}
+function oranTab(){if(M===null){loadMatches();return '<div class="card mut">Son 3 ayın geçmiş maç ve oran verileri yükleniyor…</div>'}
+const tol=parseFloat(ST.tol),pref=ST.src,mode=ST.mode,man=ST.man,ms=D.maclar||[];
+if(!man&&ST.no==null){const fw=ms.find(r=>stPick(r,pref));if(fw)ST.no=fw.no}
+let h=`<div class="card"><div class="t">Geçmişte Aynı Oranlarda Biten Maçlar</div>
+<div class="mut" style="margin-top:4px">Bu haftanın Spor Toto maçlarındaki 1-0-2 oranlarını son 3 ayda aynı veya benzer oranlarla biten geçmiş maçlarla (${M.length.toLocaleString("tr-TR")} maç) kıyaslar ve hangi skorların çıktığını gösterir. Bir maça tıklayın veya elle oran girin.</div>
+<div class="flt">
+<label>Oran kaynağı<select id="st-src"><option value="auto"${pref=="auto"?" selected":""}>Otomatik (iddaa→iddaa, Bet365/WH→Bet365/WH)</option><option value="iddaa"${pref=="iddaa"?" selected":""}>Sadece iddaa</option><option value="fs"${pref=="fs"?" selected":""}>Sadece Bet365 / William Hill</option><option value="all"${pref=="all"?" selected":""}>Tüm geçmiş (iddaa + Bet365/WH)</option></select></label>
+<label>Hassasiyet<select id="st-tol"><option value="0"${ST.tol=="0"?" selected":""}>Tam aynı (0.00)</option><option value="0.05"${ST.tol=="0.05"?" selected":""}>± 0.05</option><option value="0.10"${ST.tol=="0.10"?" selected":""}>± 0.10</option><option value="0.15"${ST.tol=="0.15"?" selected":""}>± 0.15</option><option value="0.25"${ST.tol=="0.25"?" selected":""}>± 0.25</option></select></label>
+<label>Karşılaştırma<select id="st-mode"><option value="1x2"${mode=="1x2"?" selected":""}>1 + 0 + 2 birlikte</option><option value="12"${mode=="12"?" selected":""}>1 + 2 birlikte</option><option value="1"${mode=="1"?" selected":""}>Sadece 1 oranı</option><option value="X"${mode=="X"?" selected":""}>Sadece 0 (X) oranı</option><option value="2"${mode=="2"?" selected":""}>Sadece 2 oranı</option></select></label>
+</div>
+<div class="flt">
+<label>Manuel 1<input id="st-o1" type="text" inputmode="decimal" placeholder="2,10" value="${man&&man[0]?man[0]:""}" style="width:74px"></label>
+<label>0 (X)<input id="st-ox" type="text" inputmode="decimal" placeholder="3,40" value="${man&&man[1]?man[1]:""}" style="width:74px"></label>
+<label>2<input id="st-o2" type="text" inputmode="decimal" placeholder="3,00" value="${man&&man[2]?man[2]:""}" style="width:74px"></label>
+<button id="st-go">İncele</button>${man?'<button id="st-clr" class="sec">Spor Toto\'ya Dön</button>':""}
+</div></div>`;
+let sel=null;
+h+=`<div class="card"><div class="t">${D.hafta}. Hafta Maçları <span class=mut>(satıra tıklayın)</span></div><div style="overflow-x:auto"><table><tr><th>#</th><th>Maç</th><th>1 / 0 / 2</th><th>Kaynak</th><th>Benzer</th><th>1 / 0 / 2 %</th><th>En sık skorlar</th></tr>`;
+for(const r of ms){const pk=stPick(r,pref),hits=pk?stHits(pk.o,pk.src,pref,tol,mode):[],n=hits.length;
+const c1=hits.filter(x=>x.m.fh>x.m.fa).length,cx=hits.filter(x=>x.m.fh==x.m.fa).length,c2=n-c1-cx;
+const sc={};for(const{m}of hits){const k=`${m.fh}-${m.fa}`;sc[k]=(sc[k]||0)+1}
+const tops=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([s,k])=>`<b>${s}</b><span class=mut>(${k})</span>`).join(" ");
+const act=!man&&ST.no===r.no;if(act)sel={title:`#${r.no} ${r.ev} – ${r.dep}`,sub:`${r.lig} · ${dt(r.ts)}`,pk,hits};
+h+=`<tr data-stno="${r.no}" style="cursor:pointer" class="${act?"selr":""}"><td>${r.no}</td><td style="text-align:left"><b>${esc(r.ev)} – ${esc(r.dep)}</b></td><td>${pk?pk.o.map(x=>x.toFixed(2)).join(" / "):"-"}</td><td>${pk?esc(pk.bk):"<span class=mut>yok</span>"}</td><td><b>${pk?n:"-"}</b></td><td>${n?`${Math.round(100*c1/n)}/${Math.round(100*cx/n)}/${Math.round(100*c2/n)}`:"-"}</td><td>${tops||"-"}</td></tr>`}
+h+=`</table></div></div>`;
+if(man){const src=pref=="iddaa"?"iddaa":"fs",hits=stHits(man,src,pref=="auto"?"all":pref,tol,mode);
+sel={title:"Manuel Oran Analizi",sub:man.map((x,i)=>x?`${O[i]}=${x.toFixed(2)}`:"").filter(Boolean).join(" · "),pk:{o:man,src,bk:pref=="iddaa"?"iddaa":pref=="fs"?"Bet365/WH":"Tümü"},hits}}
+if(sel){const{title,sub,pk,hits}=sel,arr=hits.map(x=>x.m),n=arr.length;
+const c1=arr.filter(m=>m.fh>m.fa).length,cx=arr.filter(m=>m.fh==m.fa).length,c2=n-c1-cx;
+const o25=arr.filter(m=>m.fh+m.fa>2.5).length,kg=arr.filter(m=>m.fh>0&&m.fa>0).length;
+h+=`<div id="st-det" class="card"><div class="row"><div><div class="t">${esc(title)}</div><div class="mut">${esc(sub)}${pk?` · ${esc(pk.bk)}: ${pk.o.map(x=>x?x.toFixed(2):"-").join(" / ")} (±${tol.toFixed(2)})`:""}</div></div></div>`;
+if(!pk)h+=`<div class="mut" style="margin-top:8px">Bu maç için seçili kaynakta henüz oran açılmamış. Kaynağı değiştirip veya elle oran girip inceleyebilirsiniz.</div>`;
+else if(!n)h+=`<div class="mut" style="margin-top:8px">Bu oran aralığında geçmiş maç bulunamadı. Hassasiyeti ±0.15 / ±0.25 yapmayı veya "Tüm geçmiş"i seçmeyi deneyin.</div>`;
+else{h+=`<div class="k6"><div><b>${n}</b><span>Benzer maç</span></div><div><b>%${(100*c1/n).toFixed(1)}</b><span>MS 1 (${c1})</span></div><div><b>%${(100*cx/n).toFixed(1)}</b><span>MS 0 (${cx})</span></div><div><b>%${(100*c2/n).toFixed(1)}</b><span>MS 2 (${c2})</span></div><div><b>%${(100*o25/n).toFixed(1)}</b><span>2.5 Üst (${o25})</span></div><div><b>%${(100*kg/n).toFixed(1)}</b><span>KG Var (${kg})</span></div></div>
+<div class="sg"><div class="sb"><div class="t">Maç Sonu (MS) Skorları</div>${stDist(arr,m=>`${m.fh}-${m.fa}`,15)}</div>
+<div class="sb"><div class="t">İlk Yarı (İY) Skorları</div>${stDist(arr,m=>m.hh==null?null:`${m.hh}-${m.ha}`,12)}</div></div>
+<div class="t" style="margin-top:12px">Geçmişte aynı/benzer oranlarda biten maçlar <span class=mut>(en yakından sıralı${n>150?", ilk 150":""})</span></div>
+<div style="overflow-x:auto"><table><tr><th>Tarih</th><th>Lig</th><th>Maç</th><th>İY</th><th>MS</th><th>Sonuç</th><th>1 / 0 / 2</th><th>Kaynak</th></tr>${hits.slice(0,150).map(({m})=>`<tr><td>${new Date(m.ts*1000).toLocaleDateString("tr-TR")}</td><td style="text-align:left">${esc(m.lg)}</td><td style="text-align:left">${esc(m.h)} – ${esc(m.a)}</td><td>${m.hh==null?"-":`${m.hh}-${m.ha}`}</td><td><b>${m.fh}-${m.fa}</b></td><td><b>${m.fh>m.fa?"1":m.fh<m.fa?"2":"0"}</b></td><td>${cls(m,"1")?.toFixed(2)||"-"} / ${cls(m,"X")?.toFixed(2)||"-"} / ${cls(m,"2")?.toFixed(2)||"-"}</td><td>${m.src=="iddaa"?"iddaa":"Bet365/WH"}</td></tr>`).join("")}</table></div>`}
+h+=`</div>`}
+return h}
 async function j(u){try{const r=await fetch(u+"?t="+Date.now());return r.ok?r.json():null}catch(e){return null}}
 function bar(p,w){const b=p.indexOf(Math.max(...p));return `<div class="bar">${p.map((x,i)=>`<div class="b${O[i]} ${w!=null?(O[i]==w?"pick":""):(i==b?"pick":"")}" style="width:${x*100}%">${x<0.13?Math.round(x*100):O[i]+" "+pc(x)}</div>`).join("")}</div>`}
 function form(l){return (l||[]).map(x=>`<span class="f f${({w:"w",d:"d",l:"l"})[x.r]||"d"}" title="${x.ev} ${x.s} ${x.dep}">${({w:"G",d:"B",l:"M"})[x.r]||"?"}</span>`).join("")}
@@ -77,6 +142,7 @@ return `<div class="card"><div class="row"><div><div class="t">${k.kolon==1?"Tek
 function render(){const a=document.getElementById("app");if(!D){a.innerHTML='<div class="card">Veri henüz yok.</div>';return}
 if(V=="mac")a.innerHTML=D.maclar.map(mac).join("");
 if(V=="kupon")a.innerHTML=`<div class="card mut">Her bütçe için 15 maçın tamamını bilme olasılığını en yükselten tek/çift/üçlü dağılımı. X = kupondaki işaret (birden fazla X = çift/üçlü). Maç oynanınca skoru yazar; yeşil X tuttu, kırmızı X tutmadı. Kolon fiyatı ${D.kolon_fiyat} TL. Olasılıklar tahmindir, garanti değildir.</div>`+D.kuponlar.map((k,i)=>kupon(k,D.maclar,i)).join("")+(B?bt():"");
+if(V=="oran"){a.innerHTML=oranTab();bindOran();}
 if(V=="gecmis")a.innerHTML=(H&&H.haftalar.length?H.haftalar.slice().reverse().map(h=>`<div class="card"><div class="t">${h.hafta}. hafta <span class=mut>${h.ad||""}</span></div><div class="mut">Sonuçlar: ${h.maclar.map(m=>m.kazanan??"?").join(" ")}</div></div>`+h.kuponlar.map((k,i)=>kupon(k,h.maclar,i)).join("")).join(""):'<div class="card mut">Henüz sonuçlanan hafta yok. Hafta bitince kuponlar burada sonuçlarıyla görünür.</div>')+(B?bt():"");
 if(V=="bilgi")a.innerHTML=`<div class="card"><b>Nasıl çalışır?</b><ul>
 <li>Program her hafta iddaa Spor Toto servisinden otomatik çekilir; son oynama saatine kadar 3 saatte bir güncellenir.</li>
@@ -92,7 +158,17 @@ if(V=="bilgi")a.innerHTML=`<div class="card"><b>Nasıl çalışır?</b><ul>
 <div class="card"><b>📱 Telefona kur</b><ul><li>Android: <a href="SporTotoAnaliz.apk" style="color:var(--g)">SporTotoAnaliz.apk indir</a> → aç → "bilinmeyen kaynaklara izin ver" → Yükle.</li>
 <li>iPhone / Android (APK'sız): bu sayfayı tarayıcıda aç → Paylaş / ⋮ menüsü → "Ana ekrana ekle".</li></ul></div>`+(B?bt():"")}
 function bt(){return `<div class="card"><b>Geçmiş test (${B.hafta} hafta)</b><table><tr><th>Kolon bütçesi</th><th>Ort. doğru</th><th>12+</th><th>13+</th><th>14+</th><th>15</th></tr>${B.butceler.map(b=>`<tr><td>≤${b.butce}</td><td>${b.ort}</td><td>${b.n12}</td><td>${b.n13}</td><td>${b.n14}</td><td>${b.n15}</td></tr>`).join("")}</table><div class="mut">Sayılar: kaç haftada o kadar doğru tutturulduğu.</div></div>`}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");V=b.dataset.v;render();scrollTo(0,0)});
+function bindOran(){const s=id=>document.getElementById(id);
+if(s("st-src"))s("st-src").onchange=e=>{ST.src=e.target.value;render()};
+if(s("st-tol"))s("st-tol").onchange=e=>{ST.tol=e.target.value;render()};
+if(s("st-mode"))s("st-mode").onchange=e=>{ST.mode=e.target.value;render()};
+const go=()=>{const o=[stNum(s("st-o1")?.value),stNum(s("st-ox")?.value),stNum(s("st-o2")?.value)];if(o.some(Boolean)){ST.man=o;render()}};
+if(s("st-go"))s("st-go").onclick=go;
+if(s("st-clr"))s("st-clr").onclick=()=>{ST.man=null;render()};
+["st-o1","st-ox","st-o2"].forEach(id=>{if(s(id))s(id).onkeydown=e=>{if(e.key=="Enter")go()}});
+document.querySelectorAll("[data-stno]").forEach(tr=>tr.onclick=()=>{ST.no=+tr.dataset.stno;ST.man=null;render();const d=s("st-det");if(d)d.scrollIntoView({behavior:"smooth"})})}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");V=b.dataset.v;if(V=="oran"&&M===null)loadMatches();render();scrollTo(0,0)});
+if(location.hash&&["mac","kupon","oran","gecmis","bilgi"].includes(location.hash.slice(1))){V=location.hash.slice(1);document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v==V));if(V=="oran")loadMatches();}
 (async()=>{[D,H,B]=await Promise.all([j("data/toto.json"),j("data/gecmis.json"),j("data/backtest.json")]);
 document.getElementById("meta").textContent=D?`${D.hafta}. hafta · ${D.ad||""} · son oynama ${new Date(D.bitis).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · güncelleme ${dt(D.guncelleme)}${D.kilit?" · 🔒 kupon kilitlendi":""}`:"Veri yok";render()})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
