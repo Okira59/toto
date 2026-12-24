@@ -37,13 +37,15 @@ jobs:
         run: pip install requests numpy
       - name: Spor Toto analizi
         if: steps.gate.outputs.run
-        run: python -u toto.py
+        run: |
+          python -u toto.py
+          python -u seytan.py
       - name: Kaydet
         if: steps.gate.outputs.run
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data docs/data
+          git add data docs/data docs/seytan/data
           git diff --cached --quiet && exit 0
           git commit -m "Spor Toto verisi güncellendi [skip ci]"
           for i in 1 2 3 4 5; do
