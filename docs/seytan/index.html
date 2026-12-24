@@ -369,8 +369,9 @@ document.querySelectorAll("nav button").forEach(b => {
 
 (async () => {
   [D, H] = await Promise.all([j("data/seytan.json"), j("data/gecmis.json")]);
+  const bitisDate = D && D.bitis ? new Date(/[Z+-]\d\d:?\d\d$/.test(D.bitis) ? D.bitis : D.bitis + "+03:00") : null;
   document.getElementById("meta").textContent = D
-    ? `${D.hafta}. Hafta · ${D.ad || ""} · son oynama ${new Date(D.bitis).toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"})} · güncelleme ${dt(D.guncelleme)}${D.kilit ? " · KİLİTLİ" : ""}`
+    ? `${D.hafta}. Hafta · ${D.ad || ""} · son oynama ${bitisDate ? bitisDate.toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "-"} · güncelleme ${dt(D.guncelleme)}${D.kilit ? " · KİLİTLİ" : ""}`
     : "Veri yok";
   render();
 })();
