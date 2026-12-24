@@ -85,7 +85,7 @@ li{margin:4px 0}
 <body>
 <header>
   <div class="brand">
-    <h1>Şeytan Toto <span class="badge-cap">≤ 4.860 TL · 13+ Hedef</span></h1>
+    <h1>Şeytan Toto <span class="badge-cap">≤ 4.860 TL · 15/15 Hedef</span></h1>
   </div>
   <div class="mut" id="meta">Yükleniyor…</div>
 </header>
@@ -99,7 +99,7 @@ li{margin:4px 0}
 <main id="app"></main>
 <script>
 const O = ["1", "0", "2"];
-const pc = x => x == null ? "-" : "%" + (x * 100).toFixed(x < 0.01 ? 2 : x < 0.1 ? 1 : 1);
+const pc = x => x == null ? "-" : "%" + (x * 100).toFixed(x < 0.05 ? 2 : 1);
 const pc0 = x => x == null ? "-" : "%" + Math.round(x * 100);
 const tl = n => n.toLocaleString("tr-TR") + " TL";
 const dt = t => new Date(t * 1000).toLocaleString("tr-TR", {weekday:"short", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
@@ -162,18 +162,18 @@ function kuponCard(k, maclar, open, isTop) {
         <div class="mut">${tl(k.tutar)} · ${k.cift} çift, ${k.uclu} üçlü · ${k.mac70}/15 maç ≥%70</div>
       </div>
       <div style="text-align:right">
-        ${k.biten ? `<div class="big ${k.dogru >= 13 ? "g" : "y"}">${k.dogru}/${k.biten}</div><div class="mut">doğru (biten)</div>`
+        ${k.biten ? `<div class="big ${k.dogru === 15 ? "g" : (k.dogru >= 13 ? "y" : "")}">${k.dogru}/${k.biten}</div><div class="mut">doğru (biten)</div>`
                   : `<div class="big ${ok70 ? "g" : "y"}">${pc(k.ort_mac_p)}</div><div class="mut">ort. maç tutma</div>`}
       </div>
     </div>
     <div class="k4">
       <div class="kpi${ok70 ? " hi" : ""}"><b>${pc(k.ort_mac_p)}</b><span>Ort. Maç İhtimali</span></div>
-      <div class="kpi warn"><b>${pc(k.p13)}</b><span>13+ Bilme</span></div>
-      <div class="kpi"><b>${pc(k.p12)}</b><span>12+ Bilme</span></div>
+      <div class="kpi warn"><b>${pc(k.p15)}</b><span>15/15 Bilme</span></div>
+      <div class="kpi"><b>${pc(k.p14)}</b><span>14+ Bilme</span></div>
       <div class="kpi"><b>${k.beklenen.toFixed(2)}</b><span>Beklenen Doğru</span></div>
     </div>
     <details ${open ? "open" : ""}>
-      <summary>Kuponu göster (${tl(k.tutar)} · 14+ ${pc(k.p14)} · 15/15 ${pc(k.p15)})</summary>
+      <summary>Kuponu göster (${tl(k.tutar)} · 13+ ${pc(k.p13)} · 12+ ${pc(k.p12)})</summary>
       <div class="mut" style="margin-top:6px">Kırmızı X = Üçlü · Sarı X = Çift · Gri X = Tek</div>
       ${slipTable(k, maclar, null)}
     </details>
@@ -186,7 +186,7 @@ function anaTab() {
   const intro = `<div class="card hero">
     <div class="t">${D.hafta}. Hafta Şeytan Toto Kuponları <span class="mut">(10 TL – ${tl(D.butce_tavan)} tavanı)</span></div>
     <div class="note-box">
-      <b>Şeytanın Avukatı Notu:</b> 4.860 TL şart değil, tavan bütçedir. Aşağıda <b>${tl(list[list.length - 1].tutar)}</b>'den <b>${tl(top.tutar)}</b>'ye kadar ${list.length} kademeli kupon bulunur; her biri 15/15 yerine <b>en az 13/15</b> ihtimalini maksimize eder ve ${D.arsiv_mac.toLocaleString("tr-TR")} geçmiş oranla denetlenir.
+      <b>Şeytanın Avukatı Notu:</b> 4.860 TL şart değil, tavan bütçedir. Aşağıda <b>${tl(list[list.length - 1].tutar)}</b>'den <b>${tl(top.tutar)}</b>'ye kadar ${list.length} kademeli kupon bulunur; her biri <b>15/15 tam bilme</b> ihtimalini maksimize eder ve ${D.arsiv_mac.toLocaleString("tr-TR")} geçmiş oranla denetlenir.
     </div>
   </div>`;
   return intro + list.map((k, i) => kuponCard(k, D.maclar, i === 0, i === 0)).join("");
@@ -202,19 +202,19 @@ function paketTab() {
         <div class="mut">3 ayrı kupon × 162 kolon = ${p.kolon} kolon (${tl(p.tutar)}) · Toplam bütçe 4.860 TL'yi geçmez</div>
       </div>
       <div style="text-align:right">
-        ${p.biten ? `<div class="big ${p.dogru >= 13 ? "g" : "y"}">${p.dogru}/${p.biten}</div><div class="mut">en iyi kupon</div>`
-                  : `<div class="big y">${pc(p.p13)}</div><div class="mut">paket 13+ iht.</div>`}
+        ${p.biten ? `<div class="big ${p.dogru === 15 ? "g" : (p.dogru >= 13 ? "y" : "")}">${p.dogru}/${p.biten}</div><div class="mut">en iyi kupon</div>`
+                  : `<div class="big y">${pc(p.p15)}</div><div class="mut">paket 15/15 iht.</div>`}
       </div>
     </div>
     <div class="k4">
-      <div class="kpi warn"><b>${pc(p.p13)}</b><span>Paket 13+ Bilme</span></div>
-      <div class="kpi"><b>${pc(p.p12)}</b><span>Paket 12+ Bilme</span></div>
+      <div class="kpi warn"><b>${pc(p.p15)}</b><span>Paket 15/15 Bilme</span></div>
       <div class="kpi"><b>${pc(p.p14)}</b><span>Paket 14+ Bilme</span></div>
+      <div class="kpi"><b>${pc(p.p13)}</b><span>Paket 13+ Bilme</span></div>
       <div class="kpi"><b>${p.beklenen.toFixed(2)}</b><span>Bek. En İyi Doğru</span></div>
     </div>
     <div class="note-box">
       Tek kupona tüm yumurtaları koymak yerine 4.860 TL'yi <b>3 tamamlayıcı 1.620 TL'lik sistem kuponuna</b> böler.
-      1. Kalkan ana senaryoyu, 2. ve 3. Kalkan ise tuzaklı favorilerin takıldığı sürpriz senaryoları kapatır. Sarı satırlar 1. Kalkan'dan ayrışan korumaları gösterir.
+      1. Kalkan ana senaryoyu, 2. ve 3. Kalkan ise tuzaklı favorilerin takıldığı 15/15 sürpriz senaryolarını kapatır. Sarı satırlar 1. Kalkan'dan ayrışan korumaları gösterir.
     </div>
   </div>` + p.kuponlar.map((k, i) => `<div class="card">
     <div class="row">
@@ -223,11 +223,11 @@ function paketTab() {
         <div class="mut">${esc(k.aciklama)} · ${k.kolon} kolon (${tl(k.tutar)}) · ${k.cift} çift, ${k.uclu} üçlü</div>
       </div>
       <div style="text-align:right">
-        ${k.biten ? `<div class="big ${k.dogru >= 13 ? "g" : ""}">${k.dogru}/${k.biten}</div>` : `<div class="big">${pc(k.p13)}</div><div class="mut">tekil 13+</div>`}
+        ${k.biten ? `<div class="big ${k.dogru === 15 ? "g" : (k.dogru >= 13 ? "y" : "")}">${k.dogru}/${k.biten}</div>` : `<div class="big">${pc(k.p15)}</div><div class="mut">tekil 15/15</div>`}
       </div>
     </div>
     <details ${i === 0 ? "open" : ""}>
-      <summary>Kuponu göster (ort. maç ${pc(k.ort_mac_p)} · 12+ ${pc(k.p12)})</summary>
+      <summary>Kuponu göster (ort. maç ${pc(k.ort_mac_p)} · 14+ ${pc(k.p14)} · 13+ ${pc(k.p13)})</summary>
       ${slipTable(k, D.maclar, i === 0 ? null : baseSec)}
     </details>
   </div>`).join("");
@@ -288,38 +288,40 @@ function raporTab() {
 function gecmisTab() {
   const wks = (H && H.haftalar ? H.haftalar : []).slice().reverse();
   const done = wks.filter(w => w.ana_kupon && w.ana_kupon.biten === 15);
+  const a15 = done.filter(w => w.ana_kupon.dogru === 15).length;
+  const a14 = done.filter(w => w.ana_kupon.dogru >= 14).length;
   const a13 = done.filter(w => w.ana_kupon.dogru >= 13).length;
-  const a12 = done.filter(w => w.ana_kupon.dogru >= 12).length;
   const aOrt = done.length ? (done.reduce((s, w) => s + w.ana_kupon.dogru, 0) / done.length).toFixed(2) : "-";
+  const p15 = done.filter(w => w.seytan_paketi.dogru === 15).length;
   const p13 = done.filter(w => w.seytan_paketi.dogru >= 13).length;
-  const p12 = done.filter(w => w.seytan_paketi.dogru >= 12).length;
   const pOrt = done.length ? (done.reduce((s, w) => s + w.seytan_paketi.dogru, 0) / done.length).toFixed(2) : "-";
 
   let html = `<div class="card hero">
     <div class="t">Geçmiş Performans (${done.length} Tamamlanan Hafta)</div>
-    <div class="mut">Tüm haftalar 4.860 TL tavanıyla, maç saatinden önceki verilerle ve geleceğe bakmadan (lookahead yok) hesaplanmıştır.</div>
+    <div class="mut">Tüm haftalar 4.860 TL tavanıyla, 15/15 hedefiyle ve maç saatinden önceki verilerle (lookahead yok) hesaplanmıştır.</div>
     <div class="k4">
-      <div class="kpi hi"><b>${a13}/${done.length}</b><span>Ana Kupon 13+</span></div>
-      <div class="kpi"><b>${a12}/${done.length}</b><span>Ana Kupon 12+</span></div>
-      <div class="kpi warn"><b>${aOrt}</b><span>Ana Ort. Doğru</span></div>
-      <div class="kpi"><b>${p13}/${done.length}</b><span>3'lü Kalkan 13+</span></div>
+      <div class="kpi hi"><b>${a15}/${done.length}</b><span>Ana Kupon 15/15</span></div>
+      <div class="kpi"><b>${a14}/${done.length}</b><span>Ana Kupon 14+</span></div>
+      <div class="kpi warn"><b>${a13}/${done.length}</b><span>Ana Kupon 13+</span></div>
+      <div class="kpi"><b>${aOrt}</b><span>Ana Ort. Doğru</span></div>
     </div>
-    <div class="mut" style="margin-top:6px">3'lü Kalkan 12+: <b>${p12}/${done.length}</b> · Ort. en iyi kupon: <b>${pOrt}/15</b></div>
+    <div class="mut" style="margin-top:6px">3'lü Kalkan — 15/15: <b>${p15}/${done.length}</b> · 13+: <b>${p13}/${done.length}</b> · Ort. en iyi kupon: <b>${pOrt}/15</b></div>
   </div>`;
 
   if (!wks.length) return html + '<div class="card mut">Henüz geçmiş hafta kaydı yok.</div>';
 
   html += wks.map(w => {
     const a = w.ana_kupon, p = w.seytan_paketi;
-    const ks = (w.kuponlar || []).map(k => `<span class="pill ${k.dogru >= 13 ? "p-ok" : (k.dogru >= 12 ? "p-mid" : "p-mut")}" style="margin:3px 3px 0 0">${tl(k.tutar)}: ${k.dogru}/${k.biten}</span>`).join("");
+    const best = Math.max(a.dogru || 0, p.dogru || 0);
+    const ks = (w.kuponlar || []).map(k => `<span class="pill ${k.dogru === 15 ? "p-ok" : (k.dogru >= 13 ? "p-mid" : "p-mut")}" style="margin:3px 3px 0 0">${tl(k.tutar)}: ${k.dogru}/${k.biten}</span>`).join("");
     return `<div class="card">
       <div class="row">
         <div>
           <div class="t">${w.hafta}. Hafta <span class="mut">${esc(w.ad || "")}</span></div>
-          <div class="mut">Ana Kupon: <b class="${a.dogru >= 13 ? "g" : ""}">${a.dogru}/${a.biten}</b> · 3'lü Kalkan En İyi: <b class="${p.dogru >= 13 ? "g" : ""}">${p.dogru}/${p.biten}</b></div>
+          <div class="mut">Ana Kupon: <b class="${a.dogru === 15 ? "g" : (a.dogru >= 13 ? "y" : "")}">${a.dogru}/${a.biten}</b> · 3'lü Kalkan En İyi: <b class="${p.dogru === 15 ? "g" : (p.dogru >= 13 ? "y" : "")}">${p.dogru}/${p.biten}</b></div>
         </div>
         <div style="text-align:right">
-          ${a.dogru >= 13 || p.dogru >= 13 ? '<span class="pill p-ok">13+ TUTTU</span>' : (a.dogru >= 12 || p.dogru >= 12 ? '<span class="pill p-mid">12 TUTTU</span>' : '<span class="pill p-mut">Altı</span>')}
+          ${best === 15 ? '<span class="pill p-ok">15/15 TUTTU</span>' : (best >= 14 ? '<span class="pill p-ok">14 TUTTU</span>' : (best >= 13 ? '<span class="pill p-mid">13 TUTTU</span>' : (best >= 12 ? '<span class="pill p-mid">12 TUTTU</span>' : '<span class="pill p-mut">Altı</span>')))}
         </div>
       </div>
       ${ks ? `<div style="margin-top:6px">${ks}</div>` : ""}
@@ -337,9 +339,9 @@ function bilgiTab() {
     <div class="t">Şeytan Toto Nasıl Çalışır?</div>
     <ul>
       <li><b>Bütçe tavanı:</b> Hem Ana Garanti Kuponu hem de 3'lü Sürpriz Kalkanı kesinlikle <b>4.860 TL (486 kolon)</b> sınırını aşmaz.</li>
-      <li><b>13+ odaklı optimizasyon:</b> Klasik bot 15/15'i maksimize eder; Şeytan Toto ise <b>en az 13/15</b> (ve 12+/15) tutma olasılığını doğrudan maksimize eder.</li>
+      <li><b>15/15 odaklı optimizasyon:</b> 10 TL'den 4.860 TL tavanına kadar tüm kademeli kuponlar ve 3'lü Kalkan, <b>15/15 tam bilme</b> olasılığını (eşitlikte 14+ ve 13+) doğrudan maksimize eder.</li>
       <li><b>Şeytanın Avukatı 5'li Tuzak Denetimi:</b> Her favori şu 5 testten geçer — (1) Son 3 ayın 11.000+ geçmiş maçlık Oran Analizi arşivi, (2) Bet365/WH açılış→güncel oran kayması, (3) Halk tuzağı, (4) Kilit eksik oyuncular, (5) Yakın maç / form uyarısı. Tuzak skoru yüksek maçlar çift/üçlü korumada öncelik alır.</li>
-      <li><b>%70 hedefi hakkında dürüst matematik:</b> 486 kolonluk Ana Kuponda <b>maç başına ortalama tutturma olasılığı %75+</b> düzeyindedir (%70 üzeri). Ancak 15 maçın aynı anda 13+ tutma olasılığı (<i>P(≥13/15)</i>) sıkı haftalarda matematiksel olarak ~%23–45 bandındadır; 4.860 TL ile bunu %70'in üzerine çıkarmak olasılık kuramı gereği mümkün değildir (dürüst rakamlar her hafta açıkça gösterilir).</li>
+      <li><b>%70 hedefi hakkında dürüst matematik:</b> 486 kolonluk Ana Kuponda <b>maç başına ortalama tutturma olasılığı %75+</b> düzeyindedir (%70 üzeri). 15 maçın tamamının aynı anda tutma olasılığı (<i>P(15/15)</i>) ise 4.860 TL bütçede matematiksel olarak birkaç yüzde düzeyindedir; bot her bütçe için alınabilecek en yüksek 15/15 ihtimalini dürüstçe hesaplar ve gösterir.</li>
       <li><b>Otomatik güncelleme:</b> Bundan sonraki tüm Spor Toto bültenlerinde son oynama saatine kadar 3 saatte bir otomatik güncellenir; kilitlendikten sonra kupon sabit kalır ve resmi sonuçlarla otomatik puanlanır.</li>
     </ul>
   </div>

@@ -5,12 +5,12 @@ sakat/cezalı kadro istatistikleri, form/H2H, halk tercihleri) ve Okira59/gol de
 oran arşivini (matches.json) birleştirerek her maça Şeytanın Avukatı risk/tuzak denetimi uygular.
 
 Hedef:
-- Kupon bütçesi kesinlikle 4.860 TL'yi (486 kolon x 10 TL) geçmez.
-- 15/15 yerine en az 13/15 (ve 12+/15) bilme olasılığını maksimize eder.
-- İki 4.860 TL stratejisi üretir:
-  1) Ana Garanti Kuponu: tek kuponda <= 486 kolon, P(>=13) maksimizasyonu + Şeytan önceliği.
+- Kupon bütçesi kesinlikle 4.860 TL'yi (486 kolon x 10 TL) geçmez; 10 TL'den 4.860 TL'ye kadar kademeli bütçeler üretilir.
+- 15/15 tam bilme olasılığını (eşitlikte 14+ ve 13+) maksimize eder.
+- İki strateji üretir:
+  1) Kademeli Garanti Kuponları: 10 TL – 4.860 TL arası tek kuponlarda P(15/15) maksimizasyonu + Şeytan önceliği.
   2) Şeytan Paketi (3'lü Sürpriz Kalkanı): 3 x 162 kolon = 486 kolon (4.860 TL), birbirini
-     tamamlayan 3 senaryo kuponu ile birleşik P(en az bir kuponda >=13) maksimizasyonu.
+     tamamlayan 3 senaryo kuponu ile birleşik tam P(en az bir kuponda 15/15) maksimizasyonu.
 
 Çıktı: docs/seytan/data/seytan.json, docs/seytan/data/gecmis.json
 """
@@ -334,8 +334,8 @@ def eval_sel(P, sel):
     }
 
 
-def optimize_single_p13(P_honest, P_prio, max_cols=MAX_COLS):
-    """<= max_cols (486 kolon = 4.860 TL) içinde P(>=13/15) maksimize eden tek kupon."""
+def optimize_single_p15(P_honest, P_prio, max_cols=MAX_COLS):
+    """<= max_cols (486 kolon = 4.860 TL) içinde P(15/15) maksimize eden tek kupon."""
     n = len(P_honest)
     orders = [sorted(range(3), key=lambda i: -p[i]) for p in P_prio]
     q1 = [P_prio[i][orders[i][0]] for i in range(n)]
@@ -356,7 +356,7 @@ def optimize_single_p13(P_honest, P_prio, max_cols=MAX_COLS):
         def score(tp):
             qs = [1.0 if tp[i] == 2 else (q2[i] if tp[i] == 1 else q1[i]) for i in range(n)]
             d = hit_dist(qs)
-            return (sum(d[n - 2:]), sum(d[n - 3:]), sum(qs))
+            return (d[n], sum(d[n - 1:]), sum(d[n - 2:]), sum(qs))
 
         cur = score(typ)
         improved = True
@@ -378,9 +378,9 @@ def optimize_single_p13(P_honest, P_prio, max_cols=MAX_COLS):
             orders[i][:1] if typ[i] == 0 else (orders[i][:2] if typ[i] == 1 else [0, 1, 2])
             for i in range(n)
         ]
-        # Gerçekçi P(>=13) ile kıyasla
+        # Gerçekçi P(15/15) (eşitlikte 14+, 13+) ile kıyasla
         ev = eval_sel(P_honest, sel)
-        key = (ev["p13"], ev["p12"], ev["beklenen"])
+        key = (ev["p15"], ev["p14"], ev["p13"], ev["beklenen"])
         if best is None or key > best[0]:
             best = (key, ev)
 
@@ -389,10 +389,30 @@ def optimize_single_p13(P_honest, P_prio, max_cols=MAX_COLS):
     return out
 
 
+def _exact_p15_union(masks, P):
+    """1..3 kupon maskesi için analitik (tam) P(en az bir kuponda 15/15) — içerme-dışlama."""
+    def p_inter(ms):
+        inter = ms[0]
+        for m in ms[1:]:
+            inter = inter & m
+        return float(np.prod((P * inter).sum(axis=1)))
+
+    if len(masks) == 1:
+        return p_inter(masks)
+    if len(masks) == 2:
+        return p_inter([masks[0]]) + p_inter([masks[1]]) - p_inter([masks[0], masks[1]])
+    a, b, c = masks
+    return (
+        p_inter([a]) + p_inter([b]) + p_inter([c])
+        - p_inter([a, b]) - p_inter([a, c]) - p_inter([b, c])
+        + p_inter([a, b, c])
+    )
+
+
 def optimize_seytan_pack(P_honest, P_prio, tuzaklar, seed):
     """3 x 162 kolon = 486 kolon (4.860 TL) — Şeytanın Avukatı 3'lü Sürpriz Kalkanı.
 
-    Birleşik P(en az bir kuponda >= 13/15) olasılığını maksimize eden 3 tamamlayıcı sistem kuponu.
+    Birleşik tam P(en az bir kuponda 15/15) olasılığını maksimize eden 3 tamamlayıcı sistem kuponu.
     """
     n = len(P_honest)
     P = np.array(P_honest, dtype=float)
@@ -400,12 +420,11 @@ def optimize_seytan_pack(P_honest, P_prio, tuzaklar, seed):
     tz = np.array(tuzaklar, dtype=float)
     rng = np.random.default_rng(seed)
 
-    # 20.000 gerçekçi simülasyon (10k eğitim + 10k doğrulama -> aşırı uyum yok)
-    N = 20000
+    # 10.000 doğrulama simülasyonu (p14/p13/p12/beklenen için)
+    N = 10000
     cdf = np.cumsum(P, axis=1)
     u = rng.random((N, n))
-    outs = (u > cdf[:, 0]).astype(np.int8) + (u > cdf[:, 1]).astype(np.int8)
-    tr, te = outs[:10000], outs[10000:]
+    te = (u > cdf[:, 0]).astype(np.int8) + (u > cdf[:, 1]).astype(np.int8)
 
     orders = np.argsort(-Pp, axis=1)
     d_cnt, t_cnt = 1, 4  # 2^1 * 3^4 = 162 kolon = 1.620 TL (x3 = 4.860 TL)
@@ -421,7 +440,7 @@ def optimize_seytan_pack(P_honest, P_prio, tuzaklar, seed):
             pool.append(mask)
 
     # 1. Ana 162-kolon optimal kupon
-    base_ev = optimize_single_p13(P_honest, P_prio, max_cols=162)
+    base_ev = optimize_single_p15(P_honest, P_prio, max_cols=162)
     m0 = np.zeros((n, 3), dtype=bool)
     for i, s in enumerate(base_ev["sec"]):
         for ch in s:
@@ -467,28 +486,30 @@ def optimize_seytan_pack(P_honest, P_prio, tuzaklar, seed):
             mask[i, rng.choice(3, p=ps)] = True
         add_mask(mask)
 
-    idx_n = np.arange(n)
-    hits_tr = np.array([m[idx_n, tr].sum(axis=1) for m in pool])  # (C, 10000)
-    cov_tr13 = hits_tr >= 13
-
-    # Açgözlü seçim: ilk kupon mutlaka ana senaryo (pool[0]), sonra en çok yeni >=13 yakalayan 2 kalkan
+    # Açgözlü seçim: ilk kupon ana senaryo (pool[0]), sonra birleşik tam P(15/15)'i en çok artıran 2 kalkan
     picked_idx = [0]
-    covered = cov_tr13[0].copy()
     for _ in range(2):
-        gains = cov_tr13[:, ~covered].sum(axis=1)
-        gains[picked_idx] = -1
-        best_i = int(np.argmax(gains))
+        cur_masks = [pool[i] for i in picked_idx]
+        best_i, best_val = -1, -1.0
+        for idx_c, cand in enumerate(pool):
+            if idx_c in picked_idx:
+                continue
+            val = _exact_p15_union(cur_masks + [cand], P)
+            if val > best_val:
+                best_val = val
+                best_i = idx_c
         picked_idx.append(best_i)
-        covered |= cov_tr13[best_i]
 
-    # Doğrulama seti (te) üzerinde dürüst birleşik istatistik
+    # Doğrulama seti (te) üzerinde dürüst birleşik istatistik + tam P(15/15)
+    idx_n = np.arange(n)
     picked_masks = [pool[i] for i in picked_idx]
     max_hits_te = np.max([m[idx_n, te].sum(axis=1) for m in picked_masks], axis=0)
+    p15_exact = _exact_p15_union(picked_masks, P)
 
     roles = [
-        ("1. Kalkan — Ana Senaryo", "En yüksek 13+ olasılıklı temel sistem"),
-        ("2. Kalkan — Favori Sürprizi", "Tuzaklı favorilerin takıldığı senaryoyu yakalar"),
-        ("3. Kalkan — Alternatif Kırılma", "İlk iki kalkanın açık bıraktığı sürprizleri kapatır"),
+        ("1. Kalkan — Ana Senaryo", "En yüksek 15/15 olasılıklı temel sistem"),
+        ("2. Kalkan — Favori Sürprizi", "Tuzaklı favorilerin takıldığı 15/15 senaryosunu yakalar"),
+        ("3. Kalkan — Alternatif Kırılma", "İlk iki kalkanın açık bıraktığı 15/15 sürprizlerini kapatır"),
     ]
     kuponlar = []
     for (ad, aciklama), mask in zip(roles, picked_masks):
@@ -505,7 +526,7 @@ def optimize_seytan_pack(P_honest, P_prio, tuzaklar, seed):
     return {
         "kolon": tot_kolon,
         "tutar": tot_tutar,
-        "p15": round(float(np.mean(max_hits_te >= n)), 6),
+        "p15": round(p15_exact, 6),
         "p14": round(float(np.mean(max_hits_te >= n - 1)), 6),
         "p13": round(float(np.mean(max_hits_te >= n - 2)), 6),
         "p12": round(float(np.mean(max_hits_te >= n - 3)), 6),
@@ -550,7 +571,7 @@ def build_week(toto_week, hist_rows, cutoff_ts=None):
     kuponlar = []
     seen_cols = set()
     for b in BUDGETS:
-        ev = optimize_single_p13(P_honest, P_prio, b)
+        ev = optimize_single_p15(P_honest, P_prio, b)
         if ev["kolon"] in seen_cols:
             continue
         seen_cols.add(ev["kolon"])
@@ -637,22 +658,25 @@ def main():
     print(
         f"Hafta {cur['hafta']} ({cur['ad']}): "
         f"Ana Kupon {ana['kolon']} kol ({ana['tutar']} TL) | Ort.Maç=%{ana['ort_mac_p']*100:.1f} | "
-        f"P13=%{ana['p13']*100:.1f} P12=%{ana['p12']*100:.1f} | Bek={ana['beklenen']}"
+        f"P15=%{ana['p15']*100:.2f} P14=%{ana['p14']*100:.1f} P13=%{ana['p13']*100:.1f} | Bek={ana['beklenen']}"
     )
     print(
         f"  Şeytan Paketi (3x162={pak['kolon']} kol, {pak['tutar']} TL): "
-        f"P13=%{pak['p13']*100:.1f} P12=%{pak['p12']*100:.1f} | Bek.Enİyi={pak['beklenen']}"
+        f"P15=%{pak['p15']*100:.2f} P14=%{pak['p14']*100:.1f} P13=%{pak['p13']*100:.1f} | Bek.Enİyi={pak['beklenen']}"
     )
     # Geçmiş özet
     done_wks = [h for h in shist["haftalar"] if h["ana_kupon"]["biten"] == 15]
     if done_wks:
+        a15 = sum(1 for h in done_wks if h["ana_kupon"]["dogru"] == 15)
+        a14 = sum(1 for h in done_wks if h["ana_kupon"]["dogru"] >= 14)
         a13 = sum(1 for h in done_wks if h["ana_kupon"]["dogru"] >= 13)
+        p15 = sum(1 for h in done_wks if h["seytan_paketi"]["dogru"] == 15)
         p13 = sum(1 for h in done_wks if h["seytan_paketi"]["dogru"] >= 13)
-        p12 = sum(1 for h in done_wks if h["seytan_paketi"]["dogru"] >= 12)
         print(
             f"Geçmiş ({len(done_wks)} hafta): "
-            f"Ana Kupon >=13: {a13}/{len(done_wks)} (ort {sum(h['ana_kupon']['dogru'] for h in done_wks)/len(done_wks):.2f}) | "
-            f"Şeytan Paketi >=13: {p13}/{len(done_wks)}, >=12: {p12}/{len(done_wks)} "
+            f"Ana Kupon 15/15: {a15}, 14+: {a14}, 13+: {a13}/{len(done_wks)} "
+            f"(ort {sum(h['ana_kupon']['dogru'] for h in done_wks)/len(done_wks):.2f}) | "
+            f"Şeytan Paketi 15/15: {p15}, 13+: {p13}/{len(done_wks)} "
             f"(ort {sum(h['seytan_paketi']['dogru'] for h in done_wks)/len(done_wks):.2f})"
         )
 
