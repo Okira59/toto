@@ -124,7 +124,7 @@ def oran_analizi(m, hist_rows, cutoff_ts=None):
     for tol, all_src in ((0.10, False), (0.15, False), (0.15, True), (0.25, True)):
         hits = []
         for r in hist_rows:
-            if cutoff_ts is not None and r["ts"] >= cutoff_ts:
+            if cutoff_ts is not None and r["ts"] + 7200 > cutoff_ts:
                 continue
             if not all_src and r["src"] != src:
                 continue
