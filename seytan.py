@@ -36,6 +36,7 @@ OUTC = ["1", "0", "2"]
 COLUMN_PRICE = 10
 MAX_BUDGET_TL = 4860
 MAX_COLS = MAX_BUDGET_TL // COLUMN_PRICE  # 486
+BUDGETS = [1, 16, 48, 96, 162, 243, 384, 486]
 
 
 def load(path, default):
@@ -530,6 +531,8 @@ def apply_results_from_toto(seytan_week, toto_week):
             r["sonuc"], r["kazanan"] = src.get("sonuc"), src["kazanan"]
     ana = seytan_week["ana_kupon"]
     ana["dogru"], ana["biten"] = count_hits(ana["sec"], seytan_week["maclar"])
+    for k in seytan_week.get("kuponlar") or []:
+        k["dogru"], k["biten"] = count_hits(k["sec"], seytan_week["maclar"])
     paket = seytan_week["seytan_paketi"]
     for k in paket["kuponlar"]:
         k["dogru"], k["biten"] = count_hits(k["sec"], seytan_week["maclar"])
@@ -544,7 +547,16 @@ def build_week(toto_week, hist_rows, cutoff_ts=None):
     P_prio = [r["p_kor"] for r in rows]
     tuzaklar = [r["tuzak"] for r in rows]
 
-    ana = optimize_single_p13(P_honest, P_prio, MAX_COLS)
+    kuponlar = []
+    seen_cols = set()
+    for b in BUDGETS:
+        ev = optimize_single_p13(P_honest, P_prio, b)
+        if ev["kolon"] in seen_cols:
+            continue
+        seen_cols.add(ev["kolon"])
+        ev["butce"] = b
+        kuponlar.append(ev)
+    ana = kuponlar[-1]
     paket = optimize_seytan_pack(P_honest, P_prio, tuzaklar, seed=int(toto_week["hafta"]) * 1009 + 7)
 
     # Her maça ana kupondaki seçimi ve maç içi tutturma olasılığını ekle
@@ -564,6 +576,7 @@ def build_week(toto_week, hist_rows, cutoff_ts=None):
         "arsiv_mac": len(hist_rows),
         "maclar": rows,
         "ana_kupon": ana,
+        "kuponlar": kuponlar,
         "seytan_paketi": paket,
         "ikramiye": toto_week.get("ikramiye"),
     }
