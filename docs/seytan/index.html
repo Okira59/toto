@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şeytan Toto — 4.860 TL Garanti</title>
+<meta name="theme-color" content="#0b0d14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{
+  --bg:#0b0d14;--card:#141824;--card2:#0f131d;--line:#262d3f;
+  --fg:#e5e7eb;--mut:#94a3b8;
+  --red:#ef4444;--red-bg:#450a0a;--red-fg:#fecaca;
+  --gold:#f59e0b;--gold-bg:#451a03;--gold-fg:#fde68a;
+  --grn:#22c55e;--grn-bg:#052e16;--grn-fg:#bbf7d0;
+  --blu:#3b82f6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 12px 6px;max-width:780px;margin:auto;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:19px;margin:0;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+.badge-cap{background:var(--red-bg);color:var(--red-fg);border:1px solid #991b1b;border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.mut{color:var(--mut);font-size:12px}
+nav{display:flex;gap:5px;padding:8px 12px;position:sticky;top:0;background:rgba(11,13,20,.96);backdrop-filter:blur(6px);z-index:5;max-width:780px;margin:auto;border-bottom:1px solid var(--line)}
+nav button{flex:1;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:8px 4px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;transition:.15s}
+nav button.on{background:var(--red);border-color:var(--red);color:#fff}
+main{padding:8px 12px 48px;max-width:780px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}
+.card.hero{background:linear-gradient(135deg,#1b1118 0%,#141824 65%);border-color:#7f1d1d}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.t{font-weight:700;font-size:15px}
+.big{font-size:22px;font-weight:800}
+.g{color:var(--grn)}.r{color:var(--red)}.y{color:var(--gold)}
+.k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 5px;text-align:center}
+.kpi b{display:block;font-size:17px;line-height:1.2}
+.kpi span{font-size:11px;color:var(--mut)}
+.kpi.hi{border-color:#166534;background:#071a10}
+.kpi.hi b{color:var(--grn)}
+.kpi.warn{border-color:#92400e;background:#1a1207}
+.kpi.warn b{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--mut);font-weight:600;font-size:11px}
+td:first-child,th:first-child{text-align:left}
+.kt td{padding:6px 3px}
+.kt tr.diff-row{background:rgba(245,158,11,.08)}
+.kx{display:inline-block;width:23px;height:23px;line-height:22px;border:1px solid #3f4961;border-radius:6px;font-weight:800;font-size:12px}
+.kon{background:#2b3347;color:#fff;border-color:#64748b}
+.kon.uclu{background:#7f1d1d;border-color:#ef4444;color:#fecaca}
+.kon.cift{background:#713f12;border-color:#f59e0b;color:#fde68a}
+.kok{background:var(--grn);border-color:var(--grn);color:#052e16}
+.kno{background:var(--red);border-color:var(--red);color:#fff}
+.kw{box-shadow:0 0 0 2px var(--grn)}
+.no{display:inline-block;background:#262d3f;border-radius:7px;min-width:24px;text-align:center;font-weight:700;padding:2px 4px;font-size:12px}
+.pill{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;white-space:nowrap}
+.p-hi{background:var(--red-bg);color:var(--red-fg);border:1px solid #991b1b}
+.p-mid{background:var(--gold-bg);color:var(--gold-fg);border:1px solid #92400e}
+.p-ok{background:var(--grn-bg);color:var(--grn-fg);border:1px solid #166534}
+.p-mut{background:#1e293b;color:var(--mut);border:1px solid var(--line)}
+.itiraz{background:rgba(239,68,68,.1);border-left:3px solid var(--red);border-radius:6px;padding:5px 8px;margin-top:5px;font-size:12px;color:#fecaca}
+.destek{background:rgba(34,197,94,.08);border-left:3px solid var(--grn);border-radius:6px;padding:5px 8px;margin-top:5px;font-size:12px;color:#bbf7d0}
+.pct{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.pct div{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center}
+.pct b{display:block;font-size:17px}
+.pct span{font-size:10.5px;color:var(--mut)}
+.pct .top{border-color:var(--gold);background:#1b160a}
+.pct .pick{border-color:var(--grn)}
+.oa-box{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:8px;font-size:12px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--gold);font-size:12.5px;font-weight:600}
+ul{margin:6px 0;padding-left:18px}
+li{margin:4px 0}
+.btn-apk{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border-radius:9px;margin-top:8px}
+.note-box{background:#101521;border:1px dashed #475569;border-radius:10px;padding:9px 11px;margin-top:10px;font-size:12px;color:#cbd5e1}
+@media(max-width:520px){
+  .k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav button{font-size:11px;padding:7px 2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Şeytan Toto <span class="badge-cap">≤ 4.860 TL · 13+ Hedef</span></h1>
+  </div>
+  <div class="mut" id="meta">Yükleniyor…</div>
+</header>
+<nav>
+  <button data-v="ana" class="on">Kuponlar</button>
+  <button data-v="paket">3'lü Kalkan</button>
+  <button data-v="rapor">Şeytan Raporu</button>
+  <button data-v="gecmis">Geçmiş</button>
+  <button data-v="bilgi">Nasıl?</button>
+</nav>
+<main id="app"></main>
+<script>
+const O = ["1", "0", "2"];
+const pc = x => x == null ? "-" : "%" + (x * 100).toFixed(x < 0.01 ? 2 : x < 0.1 ? 1 : 1);
+const pc0 = x => x == null ? "-" : "%" + Math.round(x * 100);
+const tl = n => n.toLocaleString("tr-TR") + " TL";
+const dt = t => new Date(t * 1000).toLocaleString("tr-TR", {weekday:"short", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+
+let D = null, H = null, V = "ana";
+
+async function j(u) {
+  try {
+    const r = await fetch(u + "?t=" + Date.now());
+    return r.ok ? r.json() : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function tuzakBadge(r) {
+  if (!r) return "";
+  if (r.tuzak >= 45) return `<span class="pill p-hi">Tuzak ${r.tuzak}</span>`;
+  if (r.tuzak >= 22) return `<span class="pill p-mid">Risk ${r.tuzak}</span>`;
+  return `<span class="pill p-ok">Temiz</span>`;
+}
+
+function slipTable(k, maclar, baseSec) {
+  const rows = k.sec.map((s, idx) => {
+    const m = (maclar && maclar[idx]) || {};
+    const w = m.kazanan;
+    const ok = w != null ? s.includes(w) : null;
+    const mp = k.mac_p ? k.mac_p[idx] : null;
+    const tipCls = s.length === 3 ? "uclu" : (s.length === 2 ? "cift" : "");
+    const isDiff = baseSec && baseSec[idx] !== s;
+    return `<tr class="${isDiff ? "diff-row" : ""}">
+      <td><span class="no">${idx + 1}</span></td>
+      <td style="text-align:left">
+        <div style="font-weight:600">${esc(m.ev || "")} – ${esc(m.dep || "")}</div>
+        <div class="mut">${m.ts ? dt(m.ts) : ""}${isDiff ? ' · <span class="y">Farklı koruma</span>' : ""}</div>
+      </td>
+      ${O.map(o => {
+        const on = s.includes(o);
+        const cls = on ? (w == null ? "kon " + tipCls : (w === o ? "kok" : "kno")) : "";
+        return `<td><span class="kx ${cls} ${w === o ? "kw" : ""}">${on ? "X" : ""}</span></td>`;
+      }).join("")}
+      <td>${mp != null ? `<b class="${mp >= 0.7 ? "g" : (mp >= 0.55 ? "y" : "r")}">${pc0(mp)}</b>` : "-"}</td>
+      <td>${w != null ? `<b>${esc(m.sonuc || "")}</b> <span class="mut">(${w})</span> ${ok ? '<b class="g">✓</b>' : '<b class="r">✗</b>'}` : tuzakBadge(m)}</td>
+    </tr>`;
+  }).join("");
+  return `<div style="overflow-x:auto"><table class="kt">
+    <tr><th>#</th><th style="text-align:left">Maç</th><th>1</th><th>0</th><th>2</th><th>Maç %</th><th>${k.biten ? "Sonuç" : "Denetim"}</th></tr>
+    ${rows}
+  </table></div>`;
+}
+
+function kuponCard(k, maclar, open, isTop) {
+  const ok70 = k.ort_mac_p >= 0.70;
+  const baslik = k.kolon === 1 ? "Tek Kolon (En Olası Sonuçlar)" : (isTop ? `Ana Garanti Kuponu — ${k.kolon} Kolon (Tavan)` : `${k.kolon} Kolon`);
+  return `<div class="card${isTop ? " hero" : ""}">
+    <div class="row">
+      <div>
+        <div class="t">${baslik} ${ok70 ? '<span class="pill p-ok" style="margin-left:4px">≥%70 Ort.</span>' : ""}</div>
+        <div class="mut">${tl(k.tutar)} · ${k.cift} çift, ${k.uclu} üçlü · ${k.mac70}/15 maç ≥%70</div>
+      </div>
+      <div style="text-align:right">
+        ${k.biten ? `<div class="big ${k.dogru >= 13 ? "g" : "y"}">${k.dogru}/${k.biten}</div><div class="mut">doğru (biten)</div>`
+                  : `<div class="big ${ok70 ? "g" : "y"}">${pc(k.ort_mac_p)}</div><div class="mut">ort. maç tutma</div>`}
+      </div>
+    </div>
+    <div class="k4">
+      <div class="kpi${ok70 ? " hi" : ""}"><b>${pc(k.ort_mac_p)}</b><span>Ort. Maç İhtimali</span></div>
+      <div class="kpi warn"><b>${pc(k.p13)}</b><span>13+ Bilme</span></div>
+      <div class="kpi"><b>${pc(k.p12)}</b><span>12+ Bilme</span></div>
+      <div class="kpi"><b>${k.beklenen.toFixed(2)}</b><span>Beklenen Doğru</span></div>
+    </div>
+    <details ${open ? "open" : ""}>
+      <summary>Kuponu göster (${tl(k.tutar)} · 14+ ${pc(k.p14)} · 15/15 ${pc(k.p15)})</summary>
+      <div class="mut" style="margin-top:6px">Kırmızı X = Üçlü · Sarı X = Çift · Gri X = Tek</div>
+      ${slipTable(k, maclar, null)}
+    </details>
+  </div>`;
+}
+
+function anaTab() {
+  const list = (D.kuponlar && D.kuponlar.length ? D.kuponlar : [D.ana_kupon]).slice().reverse();
+  const top = list[0];
+  const intro = `<div class="card hero">
+    <div class="t">${D.hafta}. Hafta Şeytan Toto Kuponları <span class="mut">(10 TL – ${tl(D.butce_tavan)} tavanı)</span></div>
+    <div class="note-box">
+      <b>Şeytanın Avukatı Notu:</b> 4.860 TL şart değil, tavan bütçedir. Aşağıda <b>${tl(list[list.length - 1].tutar)}</b>'den <b>${tl(top.tutar)}</b>'ye kadar ${list.length} kademeli kupon bulunur; her biri 15/15 yerine <b>en az 13/15</b> ihtimalini maksimize eder ve ${D.arsiv_mac.toLocaleString("tr-TR")} geçmiş oranla denetlenir.
+    </div>
+  </div>`;
+  return intro + list.map((k, i) => kuponCard(k, D.maclar, i === 0, i === 0)).join("");
+}
+
+function paketTab() {
+  const p = D.seytan_paketi;
+  const baseSec = p.kuponlar[0].sec;
+  return `<div class="card hero">
+    <div class="row">
+      <div>
+        <div class="t">Şeytan Paketi — 3'lü Sürpriz Kalkanı</div>
+        <div class="mut">3 ayrı kupon × 162 kolon = ${p.kolon} kolon (${tl(p.tutar)}) · Toplam bütçe 4.860 TL'yi geçmez</div>
+      </div>
+      <div style="text-align:right">
+        ${p.biten ? `<div class="big ${p.dogru >= 13 ? "g" : "y"}">${p.dogru}/${p.biten}</div><div class="mut">en iyi kupon</div>`
+                  : `<div class="big y">${pc(p.p13)}</div><div class="mut">paket 13+ iht.</div>`}
+      </div>
+    </div>
+    <div class="k4">
+      <div class="kpi warn"><b>${pc(p.p13)}</b><span>Paket 13+ Bilme</span></div>
+      <div class="kpi"><b>${pc(p.p12)}</b><span>Paket 12+ Bilme</span></div>
+      <div class="kpi"><b>${pc(p.p14)}</b><span>Paket 14+ Bilme</span></div>
+      <div class="kpi"><b>${p.beklenen.toFixed(2)}</b><span>Bek. En İyi Doğru</span></div>
+    </div>
+    <div class="note-box">
+      Tek kupona tüm yumurtaları koymak yerine 4.860 TL'yi <b>3 tamamlayıcı 1.620 TL'lik sistem kuponuna</b> böler.
+      1. Kalkan ana senaryoyu, 2. ve 3. Kalkan ise tuzaklı favorilerin takıldığı sürpriz senaryoları kapatır. Sarı satırlar 1. Kalkan'dan ayrışan korumaları gösterir.
+    </div>
+  </div>` + p.kuponlar.map((k, i) => `<div class="card">
+    <div class="row">
+      <div>
+        <div class="t">${esc(k.ad)}</div>
+        <div class="mut">${esc(k.aciklama)} · ${k.kolon} kolon (${tl(k.tutar)}) · ${k.cift} çift, ${k.uclu} üçlü</div>
+      </div>
+      <div style="text-align:right">
+        ${k.biten ? `<div class="big ${k.dogru >= 13 ? "g" : ""}">${k.dogru}/${k.biten}</div>` : `<div class="big">${pc(k.p13)}</div><div class="mut">tekil 13+</div>`}
+      </div>
+    </div>
+    <details ${i === 0 ? "open" : ""}>
+      <summary>Kuponu göster (ort. maç ${pc(k.ort_mac_p)} · 12+ ${pc(k.p12)})</summary>
+      ${slipTable(k, D.maclar, i === 0 ? null : baseSec)}
+    </details>
+  </div>`).join("");
+}
+
+function raporTab() {
+  return `<div class="card mut">
+    Her maç Bet365 + William Hill + iddaa oranları, <b>${D.arsiv_mac.toLocaleString("tr-TR")} geçmiş maçlık Oran Analizi arşivi</b>, oran hareketi, halk tuzağı, kilit eksik oyuncu ve son 5 maç formuyla Şeytanın Avukatı gözünden denetlenir.
+  </div>` + D.maclar.map(r => {
+    const oa = r.oran_analiz;
+    const fav = r.p.indexOf(Math.max(...r.p));
+    const o = r.oran || {};
+    const orows = [["Bet365","bet365"],["William Hill","williamhill"],["iddaa","iddaa"],["Diğer","diger"]].filter(x => o[x[1]]);
+    return `<div class="card">
+      <div class="row">
+        <div>
+          <span class="no">${r.no}</span>
+          <span class="t" style="margin-left:6px">${esc(r.ev)} – ${esc(r.dep)}</span>
+          <div class="mut" style="margin-top:2px">${esc(r.lig)} · ${dt(r.ts)}</div>
+        </div>
+        <div style="text-align:right">
+          ${tuzakBadge(r)}
+          <div class="mut" style="margin-top:3px">Kupon: <b class="${r.ana_p >= 0.7 ? "g" : "y"}">${r.ana_sec}</b> (${pc0(r.ana_p)})</div>
+        </div>
+      </div>
+      <div class="pct">
+        ${r.p.map((x, i) => `<div class="${i === fav ? "top" : ""} ${r.ana_sec.includes(O[i]) ? "pick" : ""}">
+          <b>${pc0(x)}</b>
+          <span>${O[i]} · ${i === 0 ? esc(r.ev) : i === 1 ? "Beraberlik" : esc(r.dep)}</span>
+        </div>`).join("")}
+      </div>
+      ${oa && oa.n ? `<div class="oa-box">
+        <b>Oran Analizi</b> <span class="mut">(${esc(oa.kaynak)} ${oa.oran.map(x => x.toFixed(2)).join("/")} · ±${oa.tol.toFixed(2)} · <b>${oa.n} benzer maç</b>)</span>
+        <div style="margin-top:4px">
+          Geçmiş sonuç: <b>1: ${pc0(oa.p[0])}</b> · <b>0: ${pc0(oa.p[1])}</b> · <b>2: ${pc0(oa.p[2])}</b>
+          · 2.5 Üst: <b>${pc0(oa.o25)}</b> · KG: <b>${pc0(oa.kg)}</b>
+          ${oa.skor && oa.skor.length ? ` · Skor: ${oa.skor.map(s => `<b>${s[0]}</b>(${s[1]})`).join(", ")}` : ""}
+        </div>
+      </div>` : `<div class="oa-box mut">Bu oran aralığında yeterli geçmiş eşleşme bulunamadı.</div>`}
+      <div class="mut" style="margin-top:7px">
+        %70+ maç garantisi için gereken: <b class="g">${r.min70.sec}</b> (${r.min70.tip} · ${pc0(r.min70.p)})
+      </div>
+      ${(r.itiraz || []).map(x => `<div class="itiraz">⚠ ${esc(x)}</div>`).join("")}
+      ${(r.destek || []).map(x => `<div class="destek">✓ ${esc(x)}</div>`).join("")}
+      <details>
+        <summary>Oran tablosu ve halk tercihi</summary>
+        <table>
+          <tr><th>Kaynak</th><th>1</th><th>0</th><th>2</th></tr>
+          ${orows.map(([nm, k]) => `<tr><td>${nm}</td>${o[k].o.map(v => `<td>${v.toFixed(2)}</td>`).join("")}</tr>`).join("")}
+          <tr><td><b>Model</b></td>${r.p.map(v => `<td><b>${pc0(v)}</b></td>`).join("")}</tr>
+          ${r.halk && r.halk[0] != null ? `<tr><td>Halk</td>${r.halk.map(v => `<td>%${v}</td>`).join("")}</tr>` : ""}
+        </table>
+      </details>
+    </div>`;
+  }).join("");
+}
+
+function gecmisTab() {
+  const wks = (H && H.haftalar ? H.haftalar : []).slice().reverse();
+  const done = wks.filter(w => w.ana_kupon && w.ana_kupon.biten === 15);
+  const a13 = done.filter(w => w.ana_kupon.dogru >= 13).length;
+  const a12 = done.filter(w => w.ana_kupon.dogru >= 12).length;
+  const aOrt = done.length ? (done.reduce((s, w) => s + w.ana_kupon.dogru, 0) / done.length).toFixed(2) : "-";
+  const p13 = done.filter(w => w.seytan_paketi.dogru >= 13).length;
+  const p12 = done.filter(w => w.seytan_paketi.dogru >= 12).length;
+  const pOrt = done.length ? (done.reduce((s, w) => s + w.seytan_paketi.dogru, 0) / done.length).toFixed(2) : "-";
+
+  let html = `<div class="card hero">
+    <div class="t">Geçmiş Performans (${done.length} Tamamlanan Hafta)</div>
+    <div class="mut">Tüm haftalar 4.860 TL tavanıyla, maç saatinden önceki verilerle ve geleceğe bakmadan (lookahead yok) hesaplanmıştır.</div>
+    <div class="k4">
+      <div class="kpi hi"><b>${a13}/${done.length}</b><span>Ana Kupon 13+</span></div>
+      <div class="kpi"><b>${a12}/${done.length}</b><span>Ana Kupon 12+</span></div>
+      <div class="kpi warn"><b>${aOrt}</b><span>Ana Ort. Doğru</span></div>
+      <div class="kpi"><b>${p13}/${done.length}</b><span>3'lü Kalkan 13+</span></div>
+    </div>
+    <div class="mut" style="margin-top:6px">3'lü Kalkan 12+: <b>${p12}/${done.length}</b> · Ort. en iyi kupon: <b>${pOrt}/15</b></div>
+  </div>`;
+
+  if (!wks.length) return html + '<div class="card mut">Henüz geçmiş hafta kaydı yok.</div>';
+
+  html += wks.map(w => {
+    const a = w.ana_kupon, p = w.seytan_paketi;
+    const ks = (w.kuponlar || []).map(k => `<span class="pill ${k.dogru >= 13 ? "p-ok" : (k.dogru >= 12 ? "p-mid" : "p-mut")}" style="margin:3px 3px 0 0">${tl(k.tutar)}: ${k.dogru}/${k.biten}</span>`).join("");
+    return `<div class="card">
+      <div class="row">
+        <div>
+          <div class="t">${w.hafta}. Hafta <span class="mut">${esc(w.ad || "")}</span></div>
+          <div class="mut">Ana Kupon: <b class="${a.dogru >= 13 ? "g" : ""}">${a.dogru}/${a.biten}</b> · 3'lü Kalkan En İyi: <b class="${p.dogru >= 13 ? "g" : ""}">${p.dogru}/${p.biten}</b></div>
+        </div>
+        <div style="text-align:right">
+          ${a.dogru >= 13 || p.dogru >= 13 ? '<span class="pill p-ok">13+ TUTTU</span>' : (a.dogru >= 12 || p.dogru >= 12 ? '<span class="pill p-mid">12 TUTTU</span>' : '<span class="pill p-mut">Altı</span>')}
+        </div>
+      </div>
+      ${ks ? `<div style="margin-top:6px">${ks}</div>` : ""}
+      <details>
+        <summary>Ana Kupon detayını göster (${a.kolon} kolon · ${tl(a.tutar)})</summary>
+        ${slipTable(a, w.maclar, null)}
+      </details>
+    </div>`;
+  }).join("");
+  return html;
+}
+
+function bilgiTab() {
+  return `<div class="card">
+    <div class="t">Şeytan Toto Nasıl Çalışır?</div>
+    <ul>
+      <li><b>Bütçe tavanı:</b> Hem Ana Garanti Kuponu hem de 3'lü Sürpriz Kalkanı kesinlikle <b>4.860 TL (486 kolon)</b> sınırını aşmaz.</li>
+      <li><b>13+ odaklı optimizasyon:</b> Klasik bot 15/15'i maksimize eder; Şeytan Toto ise <b>en az 13/15</b> (ve 12+/15) tutma olasılığını doğrudan maksimize eder.</li>
+      <li><b>Şeytanın Avukatı 5'li Tuzak Denetimi:</b> Her favori şu 5 testten geçer — (1) Son 3 ayın 11.000+ geçmiş maçlık Oran Analizi arşivi, (2) Bet365/WH açılış→güncel oran kayması, (3) Halk tuzağı, (4) Kilit eksik oyuncular, (5) Yakın maç / form uyarısı. Tuzak skoru yüksek maçlar çift/üçlü korumada öncelik alır.</li>
+      <li><b>%70 hedefi hakkında dürüst matematik:</b> 486 kolonluk Ana Kuponda <b>maç başına ortalama tutturma olasılığı %75+</b> düzeyindedir (%70 üzeri). Ancak 15 maçın aynı anda 13+ tutma olasılığı (<i>P(≥13/15)</i>) sıkı haftalarda matematiksel olarak ~%23–45 bandındadır; 4.860 TL ile bunu %70'in üzerine çıkarmak olasılık kuramı gereği mümkün değildir (dürüst rakamlar her hafta açıkça gösterilir).</li>
+      <li><b>Otomatik güncelleme:</b> Bundan sonraki tüm Spor Toto bültenlerinde son oynama saatine kadar 3 saatte bir otomatik güncellenir; kilitlendikten sonra kupon sabit kalır ve resmi sonuçlarla otomatik puanlanır.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="t">Telefona Kur (APK &amp; PWA)</div>
+    <ul>
+      <li><b>Android APK:</b> Aşağıdaki düğmeden indir → aç → "Bilinmeyen kaynaklara izin ver" → Yükle. Mevcut Spor Toto Analiz uygulamasının yanına ayrı uygulama olarak kurulur.</li>
+      <li><b>iPhone / Safari:</b> Sayfayı aç → Paylaş → "Ana Ekrana Ekle".</li>
+    </ul>
+    <a class="btn-apk" href="SeytanToto.apk">SeytanToto.apk İndir</a>
+  </div>`;
+}
+
+function render() {
+  const el = document.getElementById("app");
+  if (!D) { el.innerHTML = '<div class="card">Veri yüklenemedi.</div>'; return; }
+  if (V === "ana") el.innerHTML = anaTab();
+  else if (V === "paket") el.innerHTML = paketTab();
+  else if (V === "rapor") el.innerHTML = raporTab();
+  else if (V === "gecmis") el.innerHTML = gecmisTab();
+  else if (V === "bilgi") el.innerHTML = bilgiTab();
+}
+
+document.querySelectorAll("nav button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("nav button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    V = b.dataset.v;
+    render();
+    scrollTo(0, 0);
+  };
+});
+
+(async () => {
+  [D, H] = await Promise.all([j("data/seytan.json"), j("data/gecmis.json")]);
+  const bitisDate = D && D.bitis ? new Date(/[Z+-]\d\d:?\d\d$/.test(D.bitis) ? D.bitis : D.bitis + "+03:00") : null;
+  document.getElementById("meta").textContent = D
+    ? `${D.hafta}. Hafta · ${D.ad || ""} · son oynama ${bitisDate ? bitisDate.toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "-"} · güncelleme ${dt(D.guncelleme)}${D.kilit ? " · KİLİTLİ" : ""}`
+    : "Veri yok";
+  render();
+})();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

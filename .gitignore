@@ -9,6 +9,7 @@ venv/
 *.tmp
 data/*.tmp
 data/*.log
+data/matches_cache.json
 
 # Editör / işletim sistemi
 .idea/
